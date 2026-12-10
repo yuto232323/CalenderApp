@@ -6,10 +6,11 @@
 <title>手書きカレンダー</title>
 <meta name="claude:search" content="Apple Pencilで手書きできるカレンダー手帳です。月・週・日のページに直接書き込め、やることとやったことの2冊を切り替えられます。投げ縄で書いた文字を囲んで別の日へ動かしたり、ページを画像で保存したり、ピンチで拡大もできます。白い紙に丸い文字のシンプルでかわいいデジタルプランナー。">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="カレンダー">
-<meta name="theme-color" content="#fbf5f2">
+<meta name="theme-color" content="#fbf5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17161b" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -30,6 +31,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+button,input,select,label{touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;border-radius:999px}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.3;cursor:default}
@@ -685,6 +688,8 @@ function recognize(a,lineOnly){
     const a0=Math.atan2(ay-cy,ax-cx);for(let i=0;i<=72;i++){const t=a0+i/72*Math.PI*2;pts.push([cx+Math.cos(t)*Rx,cy+Math.sin(t)*Ry])}return densify(pts,pr)}
   return null;
 }
+// 消しゴムで消すたびに描き直すと重くなるので、1コマに1回だけ描き直す
+let inkReq=0;function inkSoon(){if(!inkReq)inkReq=requestAnimationFrame(()=>{inkReq=0;drawInk()})}
 function eraseAt(e){
   const [x,y]=toPage(e);const day=getDay(curKey());
   if(erasing.part){ // なぞった所だけ消す: 線を消しゴムの円の外側の部分に分ける
@@ -696,13 +701,13 @@ function eraseAt(e){
       changed=true;let run=[];const flush=()=>{if(run.length>=6){const o={t:st.t,c:st.c,w:st.w,p:new Float32Array(run)};if(st.g)o.g=1;out.push(o)}run=[]};
       for(let i=0;i<p.length;i+=3){const dx=p[i]-x,dy=p[i+1]-y;if(dx*dx+dy*dy<L)flush();else run.push(p[i],p[i+1],p[i+2])}
       flush()}
-    if(changed){day.s=out;erasing.changed=true;drawInk()}
+    if(changed){day.s=out;erasing.changed=true;inkSoon()}
     return}const r=8+PEN_W[state.w]*2.5;const keep=[];let hit=false;
   for(const st of day.s){if(st.t==='x'){if(hitStamp(st,x,y,r)){erasing.push(st);hit=true}else keep.push(st);continue}
     let on=false;const lim=st.t==='h'?r+HL_W[st.w]/2:r;
     for(let i=0;i<st.p.length;i+=3){const dx=st.p[i]-x,dy=st.p[i+1]-y;if(dx>-lim&&dx<lim&&dy>-lim&&dy<lim&&dx*dx+dy*dy<lim*lim){on=true;break}}
     if(on){erasing.push(st);hit=true}else keep.push(st)}
-  if(hit){day.s=keep;drawInk()}
+  if(hit){day.s=keep;inkSoon()}
 }
 function hitStamp(st,x,y,r){const b=stampBox(st);return x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r}
 // 指でタップした場所から開くページ
