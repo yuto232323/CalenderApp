@@ -24,6 +24,7 @@
   --accent:light-dark(#ee7d8e,#ff98a8);--soft:light-dark(#ffe6ea,#3f2a33);--sun:light-dark(#e8697c,#ff8a9b);--sat:light-dark(#5b8fd9,#86adf0);
   --chip:light-dark(#f6ece9,#2b2830);--out:light-dark(#fcf9f8,#1c1a20);--dot:light-dark(#eadbd7,#36313c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-book=done]{--accent:light-dark(#3aa58a,#6fd3b4);--soft:light-dark(#dcf3ec,#1f3a33)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;
@@ -59,10 +60,10 @@ header{display:flex;align-items:center;gap:4px;padding:8px max(2vw,10px) 2px;fle
 .finger .tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
 .finger[aria-pressed=true] .tg{background:var(--accent)}.finger[aria-pressed=true] .tg::after{transform:translateX(16px)}
 /* 紙 */
-.scrollpage{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 max(2vw,10px) 28px}
+.scrollpage{min-height:0;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;padding:0 max(2vw,10px) 28px}
 .sheet{position:relative;margin:0 auto;background:var(--paper);border-radius:22px;overflow:hidden;
   box-shadow:0 1px 2px rgba(150,90,100,.08),0 12px 32px rgba(150,90,100,.10)}
-.sheet canvas{position:absolute;left:0;top:0;touch-action:pan-y}
+.sheet canvas{position:absolute;left:0;top:0;touch-action:pan-x pan-y}
 #bgc,#livec{pointer-events:none}
 .sheet.fingerdraw canvas{touch-action:none}
 .dayhead{position:absolute;left:0;top:0;right:0;pointer-events:none;display:none;align-items:baseline;gap:.35em;padding:2.4% 4%}
@@ -71,6 +72,12 @@ header{display:flex;align-items:center;gap:4px;padding:8px max(2vw,10px) 2px;fle
 .dayhead .w{font-size:clamp(15px,2vw,20px);color:var(--sub)}
 .dayhead .h{font-size:clamp(13px,1.5vw,15px);color:var(--sun);background:var(--soft);border-radius:99px;padding:2px 10px;margin-left:.3em}
 .dayhead.sun .d,.dayhead.holi .d{color:var(--sun)}.dayhead.sat .d{color:var(--sat)}
+.book{display:flex;background:var(--chip);border-radius:999px;padding:3px}
+.book button{min-height:38px;padding:0 14px;font-size:15px;white-space:nowrap}
+.book button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
+.zoom{display:flex;align-items:center;background:var(--chip);border-radius:999px;margin-left:4px}
+.zoom button{min-width:40px;font-size:20px;color:var(--sub)}
+.zoom #zr{font-size:13px;min-width:54px;color:var(--ink)}
 .hint{text-align:center;color:var(--sub);font-size:13px;margin:12px 0 0}
 /* 色の編集 */
 .pop{position:fixed;z-index:8;background:var(--paper);border-radius:20px;padding:16px;width:min(320px,calc(100vw - 20px));display:none;
@@ -93,7 +100,7 @@ header{display:flex;align-items:center;gap:4px;padding:8px max(2vw,10px) 2px;fle
 .dlg p{margin:0 0 18px}
 .dlg .row{display:flex;gap:8px;justify-content:flex-end}
 .danger{background:var(--sun);color:#fff;padding:0 20px}
-@media(max-width:600px){.title{font-size:19px}.seg button{padding:0 12px}.sync{display:none}}
+@media(max-width:600px){.title{font-size:19px}.seg button,.book button{padding:0 10px}.sync{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -104,6 +111,10 @@ header{display:flex;align-items:center;gap:4px;padding:8px max(2vw,10px) 2px;fle
     <h1 class="title" id="title"></h1>
     <button class="nav" id="next" aria-label="次へ">›</button>
     <button class="btn" id="today">今日</button>
+    <div class="book" role="group" aria-label="カレンダーの種類">
+      <button id="bp" aria-pressed="true">やること</button>
+      <button id="bd" aria-pressed="false">やったこと</button>
+    </div>
     <div class="seg" role="group" aria-label="表示">
       <button id="vm" aria-pressed="true">月</button>
       <button id="vd" aria-pressed="false">日</button>
@@ -125,6 +136,7 @@ header{display:flex;align-items:center;gap:4px;padding:8px max(2vw,10px) 2px;fle
     <button class="tool" id="undo" aria-label="取り消し"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/></svg></button>
     <button class="tool" id="redo" aria-label="やり直し"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 000 10h3"/></svg></button>
     <button class="tool" id="clear" aria-label="このページを全部消す"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+    <div class="zoom" role="group" aria-label="拡大"><button id="zo" aria-label="縮小">−</button><button id="zr" aria-label="元の大きさに戻す">100%</button><button id="zi" aria-label="拡大">+</button></div>
     <button class="finger" id="finger" aria-pressed="false"><span class="tg"></span>指でも書く</button>
   </div>
   <div class="scrollpage" id="scroller">
@@ -191,15 +203,15 @@ const $=id=>document.getElementById(id);
 
 // 設定（色のパレットなど）
 const DEFAULT_PAL=['#3a3440','#e8697c','#4a7fd6','#36a37a','#f2a33a','#9b74d6','#f7d046'];
-const state={view:'month',ym:[new Date().getFullYear(),new Date().getMonth()],key:todayKey(),t:'p',w:1,finger:false,pal:DEFAULT_PAL.slice(),c:DEFAULT_PAL[0],pu:0};
+const state={view:'month',ym:[new Date().getFullYear(),new Date().getMonth()],key:todayKey(),t:'p',w:1,finger:false,pal:DEFAULT_PAL.slice(),c:DEFAULT_PAL[0],pu:0,book:'plan',z:{month:1,day:1}};
 try{const s=JSON.parse(localStorage.getItem('calink.prefs')||'{}');
   if(Array.isArray(s.pal)&&s.pal.length)state.pal=s.pal.filter(c=>/^#[0-9a-f]{6}$/i.test(c));
   if(!state.pal.length)state.pal=DEFAULT_PAL.slice();
   state.c=/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:state.pal[0];state.t=['p','h','e'].includes(s.t)?s.t:'p';state.w=[0,1,2].includes(s.w)?s.w:1;
-  state.finger=!!s.finger;state.pu=+s.pu||0}catch(e){}
+  state.finger=!!s.finger;state.pu=+s.pu||0;state.book=s.book==='done'?'done':'plan'}catch(e){}
 function savePrefs(palChanged){
   if(palChanged)state.pu=Date.now();
-  try{localStorage.setItem('calink.prefs',JSON.stringify({pal:state.pal,c:state.c,t:state.t,w:state.w,finger:state.finger,pu:state.pu}))}catch(e){}
+  try{localStorage.setItem('calink.prefs',JSON.stringify({pal:state.pal,c:state.c,t:state.t,w:state.w,finger:state.finger,pu:state.pu,book:state.book}))}catch(e){}
   if(palChanged&&col)col.doc('_prefs').set({k:'_prefs',u:state.pu,pal:state.pal}).catch(()=>{});
 }
 
@@ -277,15 +289,20 @@ function drawAll(ctx,list){for(const st of list)if(st.t==='h')drawStroke(ctx,st)
 // ---------- 今のページ ----------
 const sheet=$('sheet'),bgc=$('bgc'),inkc=$('inkc'),livec=$('livec'),scroller=$('scroller');
 const mKey=(y,m)=>'m-'+y+'-'+pad(m+1);
-const curKey=()=>state.view==='month'?mKey(state.ym[0],state.ym[1]):state.key;
+const bk=k=>state.book==='done'?'x-'+k:k;   // やったこと のページは x- をつけて別に保存
+const curKey=()=>bk(state.view==='month'?mKey(state.ym[0],state.ym[1]):state.key);
 const page=()=>state.view==='month'?MP:DP;
 let scale=1;const hist={};
 function monthStart(){const [y,m]=state.ym;const f=new Date(y,m,1);return new Date(y,m,1-f.getDay())}
+let fast=false;const ZMAX=3;
 function layout(){
   const P=page();const avail=scroller.clientWidth-parseFloat(getComputedStyle(scroller).paddingLeft)*2;
-  const W=Math.max(300,Math.min(avail,state.view==='month'?1500:900));scale=W/P.W;const H=Math.round(P.H*scale);
+  const fit=Math.max(300,Math.min(avail,state.view==='month'?1500:900));
+  const W=Math.round(fit*state.z[state.view]);scale=W/P.W;const H=Math.round(P.H*scale);
   sheet.style.width=W+'px';sheet.style.height=H+'px';
-  const dpr=Math.min(window.devicePixelRatio||1,2);
+  // iPad のキャンバスの大きさの上限を超えないように解像度を調整
+  const dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(8e6/(W*H)),fast?1:9);
+  $('zr').textContent=Math.round(state.z[state.view]*100)+'%';$('zo').disabled=state.z[state.view]<=1;$('zi').disabled=state.z[state.view]>=ZMAX;
   for(const c of[bgc,inkc,livec]){c.style.width=W+'px';c.style.height=H+'px';c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
     c.getContext('2d').setTransform(dpr*scale,0,0,dpr*scale,0,0)}
   drawBg();drawInk();
@@ -297,7 +314,16 @@ function drawBg(){
   const [y,m]=state.ym,cw=MP.W/7,start=monthStart(),tk=todayKey();
   // メモ欄（ドット方眼）
   ctx.fillStyle=css.dot;for(let yy=48;yy<MP.MEMO-16;yy+=32)for(let xx=40;xx<MP.W-20;xx+=32){ctx.beginPath();ctx.arc(xx,yy,1.6,0,7);ctx.fill()}
-  ctx.font=F(18,700);ctx.fillStyle=css.accent;ctx.textBaseline='middle';ctx.fillText('メモ',28,24);
+  ctx.textBaseline='middle';
+  const lb=state.book==='done'?'やったこと':'やること';ctx.font=F(18,700);const lw=ctx.measureText(lb).width;
+  ctx.fillStyle=css.soft;ctx.beginPath();ctx.roundRect?ctx.roundRect(20,10,lw+28,32,16):ctx.rect(20,10,lw+28,32);ctx.fill();
+  ctx.fillStyle=css.accent;ctx.fillText(lb,34,27);
+  // 年と月（中央）
+  ctx.textAlign='center';ctx.fillStyle=css.paper;ctx.fillRect(MP.W/2-150,12,300,112);
+  ctx.font=F(22,700);ctx.fillStyle=css.sub;ctx.fillText(y+'年',MP.W/2,36);
+  ctx.font=F(60,700);ctx.fillStyle=css.ink;const mt=(m+1)+'月';ctx.fillText(mt,MP.W/2,88);
+  const mw=ctx.measureText(mt).width;ctx.strokeStyle=css.accent;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(MP.W/2-mw/2,122);ctx.lineTo(MP.W/2+mw/2,122);ctx.stroke();ctx.textAlign='left';
   // 曜日の帯
   ctx.fillStyle=css.out;ctx.fillRect(0,MP.MEMO,MP.W,MP.WK);
   ctx.strokeStyle=css.rule2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,MP.MEMO);ctx.lineTo(MP.W,MP.MEMO);ctx.stroke();
@@ -316,7 +342,7 @@ function drawBg(){
     ctx.fillText(label,x+12,yy+22);
     let tx=x+12+tw+10;
     if(hol){ctx.font=F(14,500);ctx.fillStyle=css.sun;ctx.fillText(hol,tx,yy+22);tx+=ctx.measureText(hol).width+8}
-    if(days[k]&&days[k].s.length){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(tx+4,yy+22,4,0,7);ctx.fill()} // 日ページに書き込みあり
+    if(days[bk(k)]&&days[bk(k)].s.length){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(tx+4,yy+22,4,0,7);ctx.fill()} // 日ページに書き込みあり
     ctx.globalAlpha=1;
   }
   ctx.strokeStyle=css.rule;ctx.lineWidth=1.5;ctx.beginPath();
@@ -377,11 +403,13 @@ function cellAt(x,y){
 }
 inkc.addEventListener('pointerdown',e=>{
   closePop();
+  if(pinch)return;
+  if(e.pointerType==='touch'&&cur&&cur.touch){cur=null;drawLive();return}   // 2本目の指 → 書かずに拡大へ
   if(e.pointerType==='touch'&&!state.finger){tap={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId};return}
   if(e.button>0)return;
   e.preventDefault();inkc.setPointerCapture(e.pointerId);
   if(state.t==='e'){erasing=[];eraseAt(e);return}
-  cur={t:state.t,c:state.c,w:state.w,pts:[],id:e.pointerId};addPoint(e);drawLive();
+  cur={t:state.t,c:state.c,w:state.w,pts:[],id:e.pointerId,touch:e.pointerType==='touch'};addPoint(e);drawLive();
 });
 inkc.addEventListener('pointermove',e=>{
   if(tap&&e.pointerId===tap.id&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;
@@ -488,6 +516,33 @@ $('vm').onclick=()=>{const d=parseKey(state.key);go(state.view==='day'?mHash(d.g
 $('vd').onclick=()=>{if(state.view==='day')return;const t=new Date();const same=state.ym[0]===t.getFullYear()&&state.ym[1]===t.getMonth();
   go('d-'+(same?keyOf(t):keyOf(new Date(state.ym[0],state.ym[1],1))))};
 window.addEventListener('hashchange',route);
+function setBook(b){if(state.book===b)return;state.book=b;savePrefs(false);
+  document.documentElement.dataset.book=b;$('bp').setAttribute('aria-pressed',b==='plan');$('bd').setAttribute('aria-pressed',b==='done');
+  readColors();render()}
+$('bp').onclick=()=>setBook('plan');$('bd').onclick=()=>setBook('done');
+document.documentElement.dataset.book=state.book;$('bp').setAttribute('aria-pressed',state.book==='plan');$('bd').setAttribute('aria-pressed',state.book==='done');
+
+// ---------- 拡大（2本指でピンチ、＋−ボタン、Ctrl+ホイール）。元の大きさより小さくはしない ----------
+function zoomTo(z,cx,cy){
+  z=Math.max(1,Math.min(ZMAX,z));const v=state.view;if(Math.abs(z-state.z[v])<0.001)return;
+  const sr=scroller.getBoundingClientRect();if(cx==null){cx=sr.left+sr.width/2;cy=sr.top+sr.height/2}
+  const r0=sheet.getBoundingClientRect();const fx=(cx-r0.left)/r0.width,fy=(cy-r0.top)/r0.height;
+  state.z[v]=z;layout();
+  const r1=sheet.getBoundingClientRect();
+  scroller.scrollLeft+=r1.left-(cx-fx*r1.width);scroller.scrollTop+=r1.top-(cy-fy*r1.height);
+}
+$('zi').onclick=()=>zoomTo(state.z[state.view]*1.25);$('zo').onclick=()=>zoomTo(state.z[state.view]/1.25);$('zr').onclick=()=>zoomTo(1);
+let pinch=null,pinchReq=0;
+const fingers=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
+scroller.addEventListener('touchstart',e=>{const f=fingers(e);if(f.length===2){
+  e.preventDefault();tap=null;if(cur&&state.finger){cur=null;drawLive()}
+  pinch={d:Math.hypot(f[0].clientX-f[1].clientX,f[0].clientY-f[1].clientY),z:state.z[state.view],cx:(f[0].clientX+f[1].clientX)/2,cy:(f[0].clientY+f[1].clientY)/2};fast=true}},{passive:false});
+scroller.addEventListener('touchmove',e=>{const f=fingers(e);if(!pinch||f.length<2)return;e.preventDefault();
+  const d=Math.hypot(f[0].clientX-f[1].clientX,f[0].clientY-f[1].clientY),cx=(f[0].clientX+f[1].clientX)/2,cy=(f[0].clientY+f[1].clientY)/2;
+  if(!pinchReq)pinchReq=requestAnimationFrame(()=>{pinchReq=0;if(!pinch)return;zoomTo(pinch.z*d/pinch.d,cx,cy);scroller.scrollLeft-=cx-pinch.cx;scroller.scrollTop-=cy-pinch.cy;pinch.cx=cx;pinch.cy=cy})},{passive:false});
+const endPinch=e=>{if(pinch&&fingers(e).length<2){pinch=null;fast=false;layout()}};
+scroller.addEventListener('touchend',endPinch);scroller.addEventListener('touchcancel',endPinch);
+scroller.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomTo(state.z[state.view]*Math.exp(-e.deltaY*0.004),e.clientX,e.clientY)},{passive:false});
 
 let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(layout,80)});ro.observe(scroller);
 function retheme(){readColors();drawBg();drawInk()}
