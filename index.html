@@ -89,6 +89,74 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
 .selbar button{min-height:38px;padding:0 14px;font-size:14px}
 .selbar .del{color:var(--sun)}
 .hint{text-align:center;color:var(--sub);font-size:13px;margin:12px 0 0}
+.selbar{flex-wrap:wrap;max-width:calc(100% - 12px)}
+.selbar .hd{width:44px;height:44px;min-height:0;padding:0}
+/* 道具ごとの小さな選択肢（消しゴムの種類・図形補正・スタンプ） */
+.pmode,.stamps{display:none;background:var(--chip);border-radius:999px;padding:3px;margin-left:2px;align-items:center}
+.tools.pening .pmode{display:flex}
+.tools.stamping .stamps{display:flex}
+.pmode button,.stamps button{min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap;color:var(--sub)}
+.pmode button[aria-pressed=true],.stamps button[aria-pressed=true]{background:var(--paper);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(150,90,100,.15)}
+.stamps button{min-width:38px;padding:0 9px;font-size:16px}
+.stamps button.wd{font-size:13px}
+#paste{display:none;padding:0 14px;font-size:14px;background:var(--soft);color:var(--accent);font-weight:700;margin-left:4px}
+#paste.on{display:block}
+/* カウントダウン・勉強時間 */
+.chip{display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--chip);font-size:14px;white-space:nowrap}
+.chip b{color:var(--accent)}
+.chip svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.study{position:absolute;display:none;align-items:center;gap:2px;background:var(--chip);border-radius:999px;padding:2px;font-size:14px;z-index:1}
+.study.on{display:flex}
+.study span{padding:0 6px;white-space:nowrap}
+.study b{color:var(--accent);font-size:17px}
+.study button{min-width:38px;min-height:38px;font-size:20px;color:var(--sub);background:var(--paper)}
+/* 小さなメニュー */
+.menu{position:fixed;z-index:8;background:var(--paper);border-radius:20px;padding:14px;width:min(340px,calc(100vw - 20px));display:none;box-shadow:0 16px 48px rgba(80,40,50,.22);max-height:calc(100dvh - 40px);overflow:auto}
+.menu.on{display:block}
+.menu h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.menu h3{font-size:13px;margin:12px 0 6px;color:var(--sub);font-weight:500}
+.menu .list{display:flex;flex-direction:column;gap:4px}
+.menu .list button,.menu .item{display:flex;align-items:center;gap:8px;text-align:left;padding:0 14px;background:var(--chip);border-radius:14px;font-size:15px;width:100%}
+.menu .item{min-height:44px}
+.menu .item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .item button{min-width:36px;color:var(--sub);background:none}
+.menu .x{color:var(--sun)!important}
+.menu input[type=text],.menu input[type=date],.menu select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:0;border-radius:12px;padding:9px 12px;width:100%;min-height:44px}
+.menu .form{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.menu .row2{display:flex;gap:8px}
+.menu .row2>*{flex:1}
+.menu .sws{display:flex;flex-wrap:wrap;gap:4px}
+.menu .chips{display:flex;flex-wrap:wrap;gap:6px}
+.menu .chips button{min-height:38px;padding:0 14px;background:var(--chip);font-size:14px}
+.menu .chips button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
+.menu .empty{color:var(--sub);font-size:14px;margin:4px 0}
+/* 勉強時間のグラフ */
+.st-head{display:flex;align-items:center;gap:4px}
+.st-head .nm{flex:1;text-align:center;font-weight:700}
+.st-head button{min-width:40px;color:var(--sub);font-size:20px}
+.st-total{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:4px 0 8px;color:var(--sub);font-size:14px}
+.st-total b{font-size:30px;color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;padding:0 2px;border-bottom:1px solid var(--rule2)}
+.bars button{flex:1;height:100%;min-width:0;min-height:0;border-radius:0;display:flex;align-items:flex-end;padding:0}
+.bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent);min-height:0}
+.bars button[aria-pressed=true] i{background:var(--ink)}
+.bars.month i{border-radius:2px 2px 0 0}
+.blabels{display:flex;gap:2px;padding:0 2px;font-size:12px;color:var(--sub)}
+.blabels span{flex:1;text-align:center;overflow:hidden}
+.st-pick{text-align:center;font-size:14px;color:var(--sub);min-height:22px;margin:6px 0 2px}
+.st-pick b{color:var(--ink)}
+.st-today{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--chip);border-radius:16px;padding:6px;margin-top:10px;font-size:14px}
+.st-today b{font-size:18px;color:var(--accent);min-width:64px;text-align:center}
+.st-today button{background:var(--paper);min-width:44px;font-size:20px;color:var(--sub)}
+.notebook .book{visibility:hidden}
+.menu .list .form button{width:auto;display:block;min-height:40px;padding:0 14px;font-size:14px}
+.menu .list .form .chips button{background:var(--paper)}
+.menu .list .form .chips button[aria-pressed=true]{background:var(--accent);color:#fff}
+.menu .list .form .danger{background:var(--sun);color:#fff}
+.menu .list .form .ok{background:var(--accent);color:#fff;font-weight:700}
+.blabels.month span{overflow:visible;font-size:11px}
+.menu .list .item button{width:auto;padding:0 8px;background:none;min-width:40px}
+.menu .list .item button.nm{flex:1;padding:0;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 /* 色の編集 */
 .pop{position:fixed;z-index:8;background:var(--paper);border-radius:20px;padding:16px;width:min(320px,calc(100vw - 20px));display:none;box-shadow:0 16px 48px rgba(80,40,50,.22)}
 .pop.on{display:block}
@@ -111,8 +179,9 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
 .dlg img{display:block;max-width:100%;max-height:62vh;margin:0 auto 14px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.12);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .danger{background:var(--sun);color:#fff;padding:0 20px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;z-index:10;display:none}
-.toast.on{display:block}
-@media(max-width:1180px){.save span,.sync{display:none}}
+.toast.on{display:flex;align-items:center;gap:10px}
+.tact{min-height:32px;padding:0 12px;background:var(--accent);color:#fff;font-size:13px;font-weight:700}
+@media(max-width:1180px){.save span,.sync,.chip .lb{display:none}}
 @media(max-width:600px){.title{font-size:18px}.seg button,.book button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -133,7 +202,10 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
       <button id="vm" aria-pressed="true">月</button>
       <button id="vw" aria-pressed="false">週</button>
       <button id="vd" aria-pressed="false">日</button>
+      <button id="vn" aria-pressed="false">ノート</button>
     </div>
+    <button class="chip" id="cdb" aria-label="カウントダウン"></button>
+    <button class="chip" id="studyb" aria-label="勉強時間"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span class="lb">勉強時間</span></button>
     <button class="save" id="saveimg" aria-label="このページを画像で保存"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><span>画像で保存</span></button>
     <span class="sync" id="sync">この端末に保存</span>
   </claude-header>
@@ -147,6 +219,9 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
     <button class="tool" data-t="e" aria-label="消しゴム"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M5 15l9-10 6 6-8 9H9z"/><path d="M10 9l6 6"/></svg></button>
     <div class="emode" role="group" aria-label="消しゴムの種類"><button data-em="part">なぞった所</button><button data-em="stroke">線ごと</button></div>
     <button class="tool" data-t="l" aria-label="投げ縄（囲んで移動）"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.5 8 5.5S17 15 12 15 4 12.5 4 9.5 7 4 12 4z" stroke-dasharray="3 3"/><path d="M8 14c-1 2 0 4 2 4s2 2 0 3"/></svg></button>
+    <button class="tool" data-t="s" aria-label="スタンプ"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.2 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"/></svg></button>
+    <div class="pmode" role="group" aria-label="図形補正"><button id="snapb">図形補正</button></div>
+    <div class="stamps" id="stamps" role="group" aria-label="スタンプの種類"></div>
     <span class="sep"></span>
     <button class="sz" data-w="0" aria-label="細い"><i style="width:4px;height:4px"></i></button>
     <button class="sz" data-w="1" aria-label="ふつう"><i style="width:7px;height:7px"></i></button>
@@ -156,12 +231,14 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
     <button class="tool" id="redo" aria-label="やり直し"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 000 10h3"/></svg></button>
     <button class="tool" id="clear" aria-label="このページを全部消す"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
     <div class="zoom" role="group" aria-label="拡大"><button id="zo" aria-label="縮小">−</button><button id="zr" aria-label="元の大きさに戻す">100%</button><button id="zi" aria-label="拡大">+</button></div>
+    <button id="paste">貼り付け</button>
     <button class="finger" id="finger" aria-pressed="false"><span class="tg"></span>指でも書く</button>
   </div>
   <div class="scrollpage" id="scroller">
     <div class="sheet" id="sheet">
       <canvas id="bgc"></canvas><canvas id="inkc"></canvas><canvas id="livec"></canvas>
-      <div class="selbar" id="selbar"><button class="del" id="seldel">削除</button><button id="seldone">完了</button></div>
+      <div class="selbar" id="selbar"><button id="selcol">色</button><button id="seldup">複製</button><button id="selcopy">コピー</button><button id="selcut">切り取り</button><button id="selmove">移す ›</button><button class="del" id="seldel">削除</button><button id="seldone">完了</button></div>
+      <div class="study" id="study"><span>勉強時間</span><button id="hm" aria-label="30分減らす">−</button><span><b id="hv">0</b> 時間</span><button id="hp" aria-label="30分増やす">+</button></div>
     </div>
     <p class="hint" id="hint"></p>
   </div>
@@ -172,6 +249,7 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
   <label class="custom"><input type="color" id="popin" aria-label="好きな色を選ぶ">好きな色を自由に選ぶ</label>
   <div class="row"><button class="del" id="popdel">この色を消す</button><button class="ok" id="popok">OK</button></div>
 </div>
+<div class="menu" id="menu" role="dialog"></div>
 <div class="dlg" id="dlg"><div><p id="dlgmsg"></p><div class="row"><button class="btn" id="dlgno">やめる</button><button class="danger" id="dlgyes">消す</button></div></div></div>
 <div class="dlg big" id="imgdlg"><div><img id="imgprev" alt="このページの画像"><p>画像を長押しして「"写真"に保存」を選ぶと、写真に保存できます。</p><div class="row"><button class="ok" id="imgclose">閉じる</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -211,44 +289,65 @@ const MP={W:1400,MEMO:250,WK:52,ROW:200};MP.TOP=MP.MEMO+MP.WK;MP.H=MP.TOP+MP.ROW
 const WP={W:1400,HEAD:140,ROWH:600};WP.H=WP.HEAD+WP.ROWH*2;WP.CW=WP.W/4;                  // 週: 8分割（7日＋メモ）
 const DP={W:1000,H:1440,H0:200,HOUR:70,S:6,E:24};                                          // 日: 時間罫
 const YP={W:1400,HEAD:130,BH:450};YP.H=YP.HEAD+YP.BH*3;YP.CW=YP.W/4;                       // 年: 12か月（4×3）
-const PAGES={year:YP,month:MP,week:WP,day:DP};
+const NP={W:1000,H:1414,HEAD:110};                                                         // ノート: 自由なページ
+const PAGES={year:YP,month:MP,week:WP,day:DP,note:NP};
 
 // ---------- データ ----------
 // 記録: {k, u:更新時刻, s:[{t:'p'|'h', c:'#rrggbb'(古い記録は 'ink' などの名前), w:0..2, p:Float32Array[x,y,筆圧,...]}]}
 // キー: 月 m-2026-12 / 週 w-2026-12-06（日曜） / 日 2026-12-10。「やったこと」は先頭に x- をつける
 const LS='calink.v1.';
 const days={};
-const enc=day=>({k:day.k,u:day.u,s:day.s.map(st=>({t:st.t,c:st.c,w:st.w,q:10,p:Array.from(st.p,(v,i)=>i%3===2?Math.round(v*100):Math.round(v*10)).join(',')}))});
+// 図形補正した線は g:1（角をとがらせたまま描く）、スタンプは t:'x' で s:文字, z:大きさ
+const enc=day=>({k:day.k,u:day.u,s:day.s.map(st=>{const o={t:st.t,c:st.c,w:st.w,q:10,p:Array.from(st.p,(v,i)=>i%3===2?Math.round(v*100):Math.round(v*10)).join(',')};
+  if(st.g)o.g=1;if(st.t==='x'){o.s=st.s;o.z=Math.round(st.z*10)/10}return o})});
 const dec=o=>({k:o.k,u:o.u||0,s:(o.s||[]).map(st=>{const a=st.p?st.p.split(',').map(Number):[];const f=new Float32Array(a.length);
-  const q=+st.q||2;for(let i=0;i<a.length;i++)f[i]=i%3===2?a[i]/100:a[i]/q;return{t:st.t==='h'?'h':'p',c:String(st.c||'ink'),w:+st.w||0,p:f}})});
+  const q=+st.q||2;for(let i=0;i<a.length;i++)f[i]=i%3===2?a[i]/100:a[i]/q;const r={t:st.t==='h'||st.t==='x'?st.t:'p',c:String(st.c||'ink'),w:+st.w||0,p:f};if(st.g)r.g=1;if(r.t==='x'){r.s=String(st.s||'');r.z=+st.z||30}return r})});
 const getDay=k=>days[k]||(days[k]={k,u:0,s:[]});
-try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith(LS)){const k=n.slice(LS.length);days[k]=dec(JSON.parse(localStorage.getItem(n)))}}}catch(e){}
+// 勉強時間: 月ごとに h-2026-12 = {k,u,d:{日:時間}}（やること・やったこと共通）
+const hours={};
+try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith(LS)){const k=n.slice(LS.length);const o=JSON.parse(localStorage.getItem(n));
+  if(k.startsWith('h-'))hours[k]={k,u:o.u||0,d:o.d||{}};else days[k]=dec(o)}}}catch(e){}
+const hKey=d=>'h-'+d.getFullYear()+'-'+pad(d.getMonth()+1);
+const hoursOf=d=>{const m=hours[hKey(d)];return m&&+m.d[d.getDate()]||0};
+function sumHours(a,b){let t=0;for(let d=a;d<=b;d=addDays(d,1))t+=hoursOf(d);return t}
+const fmtH=h=>(Math.round(h*10)/10).toString();
 const setSync=t=>{$('sync').textContent=t};
-function saveLocal(k){try{const d=days[k];if(!d||!d.s.length)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(enc(d)))}catch(e){setSync('この端末に保存できません')}}
+function saveLocal(k){try{if(k.startsWith('h-')){const m=hours[k];if(!m||!Object.keys(m.d).length)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(m));return}
+  const d=days[k];if(!d||!d.s.length)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(enc(d)))}catch(e){setSync('この端末に保存できません')}}
 
 // 設定（色のパレットなど）
 const HEX=/^#[0-9a-f]{6}$/i;
 const DEFAULT_PAL=['#3a3440','#e8697c','#4a7fd6','#36a37a','#f2a33a','#9b74d6','#f7d046'];
 const now0=new Date();
+const DEFAULT_STAMPS=['テスト','締切','提出','予定','休み','大事'];
 const state={view:'month',ym:[now0.getFullYear(),now0.getMonth()],key:todayKey(),t:'p',w:1,finger:false,
-  pal:DEFAULT_PAL.slice(),c:DEFAULT_PAL[0],pu:0,book:'plan',em:'part',z:{year:1,month:1,week:1,day:1}};
+  pal:DEFAULT_PAL.slice(),c:DEFAULT_PAL[0],pu:0,book:'plan',em:'part',z:{year:1,month:1,week:1,day:1,note:1},
+  snap:true,stamp:'✓',words:DEFAULT_STAMPS.slice(),notes:[],events:[],note:null,np:1};
+const cleanNotes=a=>Array.isArray(a)?a.filter(n=>n&&typeof n.id==='string'&&/^[a-z0-9]{4,12}$/.test(n.id)).map(n=>({id:n.id,title:String(n.title||'ノート').slice(0,40),paper:['grid','line','dot','plain'].includes(n.paper)?n.paper:'grid',pages:Math.max(1,Math.min(500,+n.pages||1))})):[];
+const cleanEvents=a=>Array.isArray(a)?a.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:String(e.id||Math.random().toString(36).slice(2,8)),name:String(e.name||'').slice(0,30),date:e.date})):[];
+const cleanWords=a=>Array.isArray(a)?a.map(w=>String(w).slice(0,8)).filter(Boolean).slice(0,30):DEFAULT_STAMPS.slice();
 try{const s=JSON.parse(localStorage.getItem('calink.prefs')||'{}');
   if(Array.isArray(s.pal))state.pal=s.pal.filter(c=>HEX.test(c));if(!state.pal.length)state.pal=DEFAULT_PAL.slice();
   state.c=HEX.test(s.c||'')?s.c:state.pal[0];state.t=['p','h','e','l'].includes(s.t)?s.t:'p';state.w=[0,1,2].includes(s.w)?s.w:1;
-  state.finger=!!s.finger;state.pu=+s.pu||0;state.book=s.book==='done'?'done':'plan';state.mini=!!s.mini;state.em=s.em==='stroke'?'stroke':'part'}catch(e){}
+  state.finger=!!s.finger;state.pu=+s.pu||0;state.book=s.book==='done'?'done':'plan';state.mini=!!s.mini;state.em=s.em==='stroke'?'stroke':'part';
+  state.snap=s.snap!==false;if(typeof s.stamp==='string')state.stamp=s.stamp.slice(0,8);if(s.words)state.words=cleanWords(s.words);
+  state.notes=cleanNotes(s.notes);state.events=cleanEvents(s.events);if(['p','h','e','l','s'].includes(s.t))state.t=s.t}catch(e){}
 function savePrefs(palChanged){
   if(palChanged)state.pu=Date.now();
-  try{localStorage.setItem('calink.prefs',JSON.stringify({pal:state.pal,c:state.c,t:state.t,w:state.w,finger:state.finger,pu:state.pu,book:state.book,mini:state.mini,em:state.em}))}catch(e){}
-  if(palChanged&&col)col.doc('_prefs').set({k:'_prefs',u:state.pu,pal:state.pal}).catch(()=>{});
+  try{localStorage.setItem('calink.prefs',JSON.stringify({pal:state.pal,c:state.c,t:state.t,w:state.w,finger:state.finger,pu:state.pu,book:state.book,mini:state.mini,em:state.em,
+    snap:state.snap,stamp:state.stamp,words:state.words,notes:state.notes,events:state.events}))}catch(e){}
+  if(palChanged&&col)col.doc('_prefs').set(prefDoc()).catch(()=>{});
 }
 
+// 端末間で共有する設定（色・スタンプの言葉・ノート・カウントダウン）
+const prefDoc=()=>({k:'_prefs',u:state.pu,pal:state.pal,words:state.words,notes:state.notes,events:state.events});
 // ---------- 同期（claude.ai 上ではアカウントに保存し、端末間で共有） ----------
 let col=null,dl=null;const inflight={},dirty={},timers={};
 function persist(k){getDay(k).u=Date.now();saveLocal(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>pushRemote(k),700)}
 function pushRemote(k){
   if(!col)return;if(inflight[k]){dirty[k]=true;return}
   inflight[k]=true;setSync('保存中…');
-  Promise.resolve().then(()=>col.doc(k).set(enc(getDay(k)))).then(()=>setSync('同期済み'))
+  Promise.resolve().then(()=>col.doc(k).set(k.startsWith('h-')?hours[k]:enc(getDay(k)))).then(()=>setSync('同期済み'))
     .catch(()=>setSync('同期できませんでした（この端末には保存済み）'))
     .finally(()=>{inflight[k]=false;if(dirty[k]){dirty[k]=false;pushRemote(k)}});
 }
@@ -264,14 +363,18 @@ function pushRemote(k){
       clearTimeout(to);let changed=false;const seen=new Set();let prefSeen=false;
       for(const doc of snap.docs){const o=doc.data();const k=o.k||doc.id;
         if(k==='_prefs'){prefSeen=true;if((o.u||0)>state.pu&&Array.isArray(o.pal)&&o.pal.length){state.pal=o.pal.filter(c=>HEX.test(c));state.pu=o.u;
-          if(!state.pal.length)state.pal=DEFAULT_PAL.slice();if(!state.pal.includes(state.c))state.c=state.pal[0];savePrefs(false);renderPal()}continue}
+          if(!state.pal.length)state.pal=DEFAULT_PAL.slice();if(!state.pal.includes(state.c))state.c=state.pal[0];
+          if(o.words)state.words=cleanWords(o.words);if(o.notes)state.notes=cleanNotes(o.notes);if(o.events)state.events=cleanEvents(o.events);
+          savePrefs(false);renderPal();renderStamps();renderCd();if(state.view==='note'&&!noteOf(state.note))go(mHash(state.ym[0],state.ym[1]));else changed=true}continue}
         seen.add(k);
+        if(k.startsWith('h-')){if(!hours[k]||(o.u||0)>hours[k].u){hours[k]={k,u:o.u||0,d:o.d||{}};saveLocal(k);changed=true}continue}
         if(!days[k]||(o.u||0)>days[k].u){if(sel&&k===curKey())clearSel();days[k]=dec({...o,k});saveLocal(k);changed=true}}
       if(first&&!snap.metadata?.fromCache){first=false;
         for(const k of Object.keys(days))if(!seen.has(k)&&days[k].s.length)pushRemote(k);
-        if(!prefSeen&&state.pu)col.doc('_prefs').set({k:'_prefs',u:state.pu,pal:state.pal}).catch(()=>{});}
+        for(const k of Object.keys(hours))if(!seen.has(k))pushRemote(k);
+        if(!prefSeen&&state.pu)col.doc('_prefs').set(prefDoc()).catch(()=>{});}
       if(!snap.metadata?.fromCache)setSync('同期済み');
-      if(changed&&!cur&&!drag){drawBg();drawInk();updateTools()}
+      if(changed&&!cur&&!drag){drawBg();drawInk();updateTools();updateStudy()}
     },()=>{clearTimeout(to);setSync('同期できませんでした（この端末には保存済み）')});
   }catch(e){}
 })();
@@ -298,8 +401,24 @@ function hlColor(c){
 
 // ---------- 線の描画（ゲルペンのような、くっきりなめらかな線） ----------
 const PEN_W=[1.7,2.7,4.4],HL_W=[14,22,34];
-function strokeW(st){if(st.t==='h')return HL_W[st.w];let s=0;const n=st.p.length/3;for(let i=2;i<st.p.length;i+=3)s+=st.p[i]||0.5;return PEN_W[st.w]*(0.85+0.3*(s/n))}
+function strokeW(st){if(st.t==='x')return 2;if(st.t==='h')return HL_W[st.w];let s=0;const n=st.p.length/3;for(let i=2;i<st.p.length;i+=3)s+=st.p[i]||0.5;return PEN_W[st.w]*(0.85+0.3*(s/n))}
+// スタンプ: 記号はそのまま大きく、言葉は角の丸い枠つき
+const SYMS=['✓','◎','○','△','✕','★','♡','→','！','？'];
+const isWord=t=>!SYMS.includes(t);
+const VS=t=>'✓★♡→'.includes(t)?t+'\uFE0E':t;   // 絵文字にならないように
+const mctx=document.createElement('canvas').getContext('2d');
+function stampBox(st){const x=st.p[0],y=st.p[1],z=st.z;
+  if(!isWord(st.s))return{x0:x-z*0.6,y0:y-z*0.6,x1:x+z*0.6,y1:y+z*0.6};
+  mctx.font=F(z,700);const w=mctx.measureText(st.s).width+z*1.1,h=z*1.7;return{x0:x-w/2,y0:y-h/2,x1:x+w/2,y1:y+h/2}}
+function drawStamp(ctx,st){
+  const col=inkColor(st.c),x=st.p[0],y=st.p[1],z=st.z;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  if(isWord(st.s)){const b=stampBox(st);ctx.fillStyle=hlColor(st.c);ctx.globalAlpha=.55;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,z*0.5);else ctx.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,z*0.08);ctx.stroke();ctx.fillStyle=col;ctx.font=F(z,700);ctx.fillText(st.s,x,y+z*0.04)}
+  else{ctx.fillStyle=col;ctx.font=`700 ${z}px "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif`;ctx.fillText(VS(st.s),x,y+z*0.04)}
+  ctx.restore()}
 function drawStroke(ctx,st){
+  if(st.t==='x')return drawStamp(ctx,st);
   const p=st.p,n=p.length/3;if(!n)return;
   const hl=st.t==='h';
   ctx.save();ctx.lineCap=hl?'butt':'round';ctx.lineJoin='round';
@@ -307,6 +426,7 @@ function drawStroke(ctx,st){
   const w=strokeW(st);ctx.lineWidth=w;
   if(n===1){if(hl){ctx.fillRect(p[0]-w/2,p[1]-w/2,w,w)}else{ctx.beginPath();ctx.arc(p[0],p[1],w/2,0,7);ctx.fill()}ctx.restore();return}
   ctx.beginPath();ctx.moveTo(p[0],p[1]);
+  if(st.g){for(let i=1;i<n;i++)ctx.lineTo(p[i*3],p[i*3+1]);ctx.stroke();ctx.restore();return}
   for(let i=1;i<n-1;i++)ctx.quadraticCurveTo(p[i*3],p[i*3+1],(p[i*3]+p[i*3+3])/2,(p[i*3+1]+p[i*3+4])/2);
   ctx.lineTo(p[(n-1)*3],p[(n-1)*3+1]);ctx.stroke();ctx.restore();
 }
@@ -316,19 +436,20 @@ function drawAll(ctx,list){for(const st of list)if(st.t==='h')drawStroke(ctx,st)
 const sheet=$('sheet'),bgc=$('bgc'),inkc=$('inkc'),livec=$('livec'),scroller=$('scroller');
 const weekStart=d=>addDays(d,-d.getDay());
 const bk=k=>state.book==='done'?'x-'+k:k;
-const baseKey=()=>state.view==='year'?'y-'+state.ym[0]:state.view==='month'?'m-'+state.ym[0]+'-'+pad(state.ym[1]+1):state.view==='week'?'w-'+keyOf(weekStart(parseKey(state.key))):state.key;
-const curKey=()=>bk(baseKey());
+const noteOf=id=>state.notes.find(n=>n.id===id);
+const baseKey=()=>state.view==='note'?'n-'+state.note+'-'+state.np:state.view==='year'?'y-'+state.ym[0]:state.view==='month'?'m-'+state.ym[0]+'-'+pad(state.ym[1]+1):state.view==='week'?'w-'+keyOf(weekStart(parseKey(state.key))):state.key;
+const curKey=()=>state.view==='note'?baseKey():bk(baseKey());
 const page=()=>PAGES[state.view];
 const hasDay=k=>{const d=days[bk(k)];return d&&d.s.length>0};
 let scale=1,fast=false;const hist={},ZMAX=3;
 function monthStart(){const [y,m]=state.ym;const f=new Date(y,m,1);return new Date(y,m,1-f.getDay())}
 function layout(){
   const P=page();const avail=scroller.clientWidth-parseFloat(getComputedStyle(scroller).paddingLeft)*2;
-  const fit=Math.max(300,Math.min(avail,state.view==='day'?900:1500));
+  const fit=Math.max(300,Math.min(avail,state.view==='day'||state.view==='note'?900:1500));
   const W=Math.round(fit*state.z[state.view]);scale=W/P.W;const H=Math.round(P.H*scale);
   sheet.style.width=W+'px';sheet.style.height=H+'px';sheetW=W;sheetH=H;
   const z=state.z[state.view];$('zr').textContent=Math.round(z*100)+'%';$('zo').disabled=z<=1;$('zi').disabled=z>=ZMAX;
-  place(true);
+  place(true);placeStudy();
 }
 // 拡大してもぼやけないように、キャンバスはページ全体ではなく「いま見えている範囲＋少し」だけを覆い、
 // いつも端末の画面の解像度で描く。スクロールで範囲から外れそうになったら描き直す。
@@ -355,10 +476,11 @@ function pill(ctx,text,x,y,right){ // 「やること」などの小さなラベ
   ctx.fillStyle=css.soft;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y,w,32,16);else ctx.rect(x0,y,w,32);ctx.fill();
   ctx.fillStyle=css.accent;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(text,x0+14,y+17);
 }
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bookLabel=()=>state.book==='done'?'やったこと':'やること';
 function dotGrid(ctx,x0,y0,x1,y1,g,r){ctx.fillStyle=css.dot;for(let y=y0;y<y1;y+=g)for(let x=x0;x<x1;x+=g){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
 function drawBg(){const P=page(),ctx=bgc.getContext('2d');ctx.clearRect(0,0,P.W,P.H);drawBgTo(ctx)}
-function drawBgTo(ctx){ctx.save();if(state.view==='year')drawYearBg(ctx);else if(state.view==='month')drawMonthBg(ctx);else if(state.view==='week')drawWeekBg(ctx);else drawDayBg(ctx);ctx.restore()}
+function drawBgTo(ctx){ctx.save();if(state.view==='note')drawNoteBg(ctx);else if(state.view==='year')drawYearBg(ctx);else if(state.view==='month')drawMonthBg(ctx);else if(state.view==='week')drawWeekBg(ctx);else drawDayBg(ctx);ctx.restore()}
 function drawMonthBg(ctx){
   const [y,m]=state.ym,cw=MP.W/7,start=monthStart(),tk=todayKey();
   dotGrid(ctx,40,48,MP.W-20,MP.MEMO-16,32,1.6);
@@ -377,24 +499,33 @@ function drawMonthBg(ctx){
     const d=addDays(start,i);const x=(i%7)*cw,yy=MP.TOP+Math.floor(i/7)*MP.ROW;
     const out=d.getMonth()!==m;
     if(out){ctx.fillStyle=css.out;ctx.fillRect(x,yy,cw,MP.ROW)}
-    ctx.globalAlpha=out?.4:1;dayLabel(ctx,d,x+12,yy+22,21,keyOf(d)===tk);ctx.globalAlpha=1;
+    ctx.globalAlpha=out?.4:1;dayLabel(ctx,d,x+12,yy+22,21,keyOf(d)===tk,'',x+cw-(hoursOf(d)?44:6));hoursTag(ctx,hoursOf(d),x+cw-10,yy+23,15);ctx.globalAlpha=1;
   }
   ctx.strokeStyle=css.rule;ctx.lineWidth=1.5;ctx.beginPath();
   for(let r=0;r<=6;r++){ctx.moveTo(0,MP.TOP+r*MP.ROW);ctx.lineTo(MP.W,MP.TOP+r*MP.ROW)}
   for(let c=1;c<7;c++){ctx.moveTo(c*cw,MP.MEMO);ctx.lineTo(c*cw,MP.H)}
   ctx.stroke();
 }
-// 日付の数字（今日は丸、祝日名、日ページに書き込みがあれば小さな点）
-function dayLabel(ctx,d,x,y,size,isToday,extra){
+// カウントダウンの予定
+const evOn=k=>state.events.filter(e=>e.date===k).map(e=>e.name).join('・');
+const daysTo=k=>Math.round((parseKey(k)-parseKey(todayKey()))/864e5);
+// 日付の数字（今日は丸、祝日名、カウントダウンの予定、日ページに書き込みがあれば小さな点）
+function dayLabel(ctx,d,x,y,size,isToday,extra,maxX){
   const hol=holOf(d),dw=d.getDay();ctx.textBaseline='middle';ctx.textAlign='left';
   ctx.font=F(size,700);const label=String(d.getDate());const tw=ctx.measureText(label).width;
   if(isToday){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(x+tw/2,y-1,size*0.8,0,7);ctx.fill();ctx.fillStyle='#fff'}
   else ctx.fillStyle=dw===0||hol?css.sun:dw===6?css.sat:css.ink;
   ctx.fillText(label,x,y);let tx=x+tw+(isToday?size*0.6:10);
   if(extra){ctx.font=F(size*0.7,500);ctx.fillStyle=dw===0||hol?css.sun:dw===6?css.sat:css.sub;ctx.fillText(extra,tx,y+1);tx+=ctx.measureText(extra).width+10}
+  if(hasDay(keyOf(d))){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(tx+4,y,4.5,0,7);ctx.fill();tx+=16}
+  ctx.save();if(maxX){ctx.beginPath();ctx.rect(x-size,y-size,maxX-x+size,size*2);ctx.clip()}
   if(hol){ctx.font=F(Math.max(14,size*0.62),500);ctx.fillStyle=css.sun;ctx.fillText(hol,tx,y+1);tx+=ctx.measureText(hol).width+8}
-  if(hasDay(keyOf(d))){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(tx+4,y,4.5,0,7);ctx.fill()}
+  const ev=evOn(keyOf(d));if(ev){ctx.font=F(Math.max(14,size*0.62),700);const w=ctx.measureText(ev).width+16;ctx.fillStyle=css.soft;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(tx,y-size*0.55,w,size*1.1,size*0.55);else ctx.rect(tx,y-size*0.55,w,size*1.1);ctx.fill();ctx.fillStyle=css.accent;ctx.fillText(ev,tx+8,y+1)}
+  ctx.restore();
 }
+// 勉強時間の小さな表示（右寄せ）
+function hoursTag(ctx,h,xr,y,size){if(!h)return;ctx.save();ctx.textAlign='right';ctx.textBaseline='middle';ctx.font=F(size,700);ctx.fillStyle=css.sub;ctx.fillText(fmtH(h)+'h',xr,y);ctx.restore()}
 function drawYearBg(ctx){
   const Y=state.ym[0],t=new Date(),tk=todayKey(),cw=(YP.CW-28)/7;
   pill(ctx,bookLabel(),20,10);
@@ -405,12 +536,14 @@ function drawYearBg(ctx){
     const x=(mi%4)*YP.CW,top=YP.HEAD+Math.floor(mi/4)*YP.BH,thisM=Y===t.getFullYear()&&mi===t.getMonth();
     ctx.fillStyle=css.out;ctx.fillRect(x,top,YP.CW,52);
     ctx.textAlign='left';ctx.font=F(26,700);ctx.fillStyle=thisM?css.accent:css.ink;ctx.fillText((mi+1)+'月',x+18,top+27);
+    const mh=sumHours(new Date(Y,mi,1),new Date(Y,mi+1,0));if(mh){ctx.textAlign='right';ctx.font=F(15,700);ctx.fillStyle=css.sub;ctx.fillText('勉強 '+fmtH(mh)+'h',x+YP.CW-16,top+28)}
     // 小さなカレンダー
     ctx.textAlign='center';ctx.font=F(13,700);
     for(let i=0;i<7;i++){ctx.fillStyle=i===0?css.sun:i===6?css.sat:css.sub;ctx.fillText(WD[i],x+14+cw*i+cw/2,top+70)}
     const first=new Date(Y,mi,1),days_=new Date(Y,mi+1,0).getDate();ctx.font=F(15,500);
     for(let d=1;d<=days_;d++){const dt=new Date(Y,mi,d),idx=first.getDay()+d-1,cx=x+14+cw*(idx%7)+cw/2,cy=top+94+Math.floor(idx/7)*22;
       const hol=holOf(dt),dw=dt.getDay();
+      if(evOn(keyOf(dt))&&keyOf(dt)!==tk){ctx.strokeStyle=css.accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,11,0,7);ctx.stroke()}
       if(keyOf(dt)===tk){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(cx,cy,11,0,7);ctx.fill();ctx.fillStyle='#fff'}
       else ctx.fillStyle=dw===0||hol?css.sun:dw===6?css.sat:css.ink;
       ctx.fillText(String(d),cx,cy+1)}
@@ -435,9 +568,10 @@ function drawWeekBg(ctx){
     const x=(i%4)*WP.CW,y=WP.HEAD+Math.floor(i/4)*WP.ROWH;
     ctx.fillStyle=css.out;ctx.fillRect(x,y,WP.CW,58);
     if(i<7){const d=addDays(s,i);const first=d.getDate()===1||i===0;
-      dayLabel(ctx,d,x+18,y+30,26,keyOf(d)===tk,(first?(d.getMonth()+1)+'月 ':'')+WD[d.getDay()]+'曜日');
+      dayLabel(ctx,d,x+18,y+30,26,keyOf(d)===tk,(first?(d.getMonth()+1)+'月 ':'')+WD[d.getDay()]+'曜日',x+WP.CW-(hoursOf(d)?54:8));hoursTag(ctx,hoursOf(d),x+WP.CW-14,y+31,18);
       ctx.fillStyle=css.dot;for(let ly=y+108;ly<y+WP.ROWH-20;ly+=50)for(let lx=x+18;lx<x+WP.CW-14;lx+=13){ctx.beginPath();ctx.arc(lx,ly,1.2,0,7);ctx.fill()}}
-    else{ctx.font=F(22,700);ctx.fillStyle=css.accent;ctx.textBaseline='middle';ctx.fillText('メモ',x+18,y+30);dotGrid(ctx,x+24,y+90,x+WP.CW-10,y+WP.ROWH-10,30,1.5)}
+    else{ctx.font=F(22,700);ctx.fillStyle=css.accent;ctx.textBaseline='middle';ctx.fillText('メモ',x+18,y+30);
+      const wh=sumHours(s,e);if(wh){ctx.textAlign='right';ctx.font=F(17,700);ctx.fillStyle=css.sub;ctx.fillText('勉強 合計 '+fmtH(wh)+'h',x+WP.CW-14,y+31);ctx.textAlign='left'}dotGrid(ctx,x+24,y+90,x+WP.CW-10,y+WP.ROWH-10,30,1.5)}
   }
   ctx.strokeStyle=css.rule2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,WP.HEAD);ctx.lineTo(WP.W,WP.HEAD);ctx.stroke();
   ctx.strokeStyle=css.rule;ctx.beginPath();
@@ -453,7 +587,10 @@ function drawDayBg(ctx){
   ctx.font=F(68,700);ctx.fillStyle=dw===0||hol?css.sun:dw===6?css.sat:css.ink;const n=String(d.getDate());ctx.fillText(n,38,128);
   let x=38+ctx.measureText(n).width+14;ctx.font=F(26,500);ctx.fillStyle=css.sub;ctx.fillText(WD[dw]+'曜日',x,124);x+=ctx.measureText(WD[dw]+'曜日').width+14;
   if(hol){ctx.font=F(17,500);const w=ctx.measureText(hol).width+24;ctx.fillStyle=css.soft;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,98,w,32,16);else ctx.rect(x,98,w,32);ctx.fill();
-    ctx.fillStyle=css.sun;ctx.textBaseline='middle';ctx.fillText(hol,x+12,115);}
+    ctx.fillStyle=css.sun;ctx.textBaseline='middle';ctx.fillText(hol,x+12,115);x+=w+10}
+  const ev=evOn(state.key);if(ev){ctx.font=F(17,700);const w=ctx.measureText(ev).width+24;ctx.fillStyle=css.soft;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,98,w,32,16);else ctx.rect(x,98,w,32);ctx.fill();
+    ctx.fillStyle=css.accent;ctx.textBaseline='middle';ctx.fillText(ev,x+12,115)}
+  if(exporting&&hoursOf(d)){ctx.font=F(20,700);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=css.sub;ctx.fillText('勉強時間 '+fmtH(hoursOf(d))+' 時間',DP.W-40,118);ctx.textAlign='left'}
   pill(ctx,bookLabel(),DP.W-40,30,true);
   ctx.strokeStyle=css.rule2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(40,DP.H0-40);ctx.lineTo(DP.W-40,DP.H0-40);ctx.stroke();
   ctx.font=F(17,500);ctx.textBaseline='middle';
@@ -463,16 +600,31 @@ function drawDayBg(ctx){
     ctx.fillStyle=css.sub;ctx.fillText(h+':00',40,y);}
   ctx.strokeStyle=css.rule;ctx.beginPath();ctx.moveTo(100,DP.H0);ctx.lineTo(100,DP.H0+(DP.E-DP.S)*DP.HOUR);ctx.stroke();
 }
+let exporting=false;
+function drawNoteBg(ctx){
+  const n=noteOf(state.note)||{title:'ノート',paper:'grid',pages:1};
+  ctx.textBaseline='middle';ctx.textAlign='left';ctx.font=F(30,700);ctx.fillStyle=css.ink;ctx.fillText(n.title,44,58);
+  const tw=Math.min(ctx.measureText(n.title).width,NP.W-260);ctx.strokeStyle=css.accent;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(44,82);ctx.lineTo(44+tw,82);ctx.stroke();
+  ctx.textAlign='right';ctx.font=F(18,500);ctx.fillStyle=css.sub;ctx.fillText(state.np+' / '+n.pages,NP.W-44,58);ctx.textAlign='left';
+  const x0=40,x1=NP.W-40,y0=NP.HEAD,y1=NP.H-40;
+  if(n.paper==='grid'){ctx.strokeStyle=css.rule;ctx.lineWidth=1;ctx.beginPath();for(let x=x0;x<=x1+0.1;x+=40){ctx.moveTo(x,y0);ctx.lineTo(x,y1-((y1-y0)%40))}
+    for(let y=y0;y<=y1;y+=40){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}ctx.stroke()}
+  else if(n.paper==='line'){ctx.strokeStyle=css.rule;ctx.lineWidth=1.2;ctx.beginPath();for(let y=y0+50;y<=y1;y+=50){ctx.moveTo(x0,y);ctx.lineTo(x1,y)}ctx.stroke()}
+  else if(n.paper==='dot')dotGrid(ctx,x0,y0,x1+1,y1,40,1.8);
+}
 function drawInk(exclude){const P=page(),ctx=inkc.getContext('2d');ctx.clearRect(0,0,P.W,P.H);
   const s=getDay(curKey()).s;drawAll(ctx,exclude?s.filter(x=>!exclude.includes(x)):s)}
 
 const HINTS={year:'Apple Pencil で1年の予定を書けます。指で月をタップすると、その月のページが開きます。指で左右にスワイプすると前後の年へ。',
   month:'Apple Pencil でマス目とメモ欄に直接書けます。指で日付をタップすると、その日のページが開きます。',
   week:'Apple Pencil で書けます。指で日の枠をタップすると、その日のページが開きます。',
-  day:'Apple Pencil で書けます。指でなぞるとページが動き、2本指で拡大できます。'};
+  day:'Apple Pencil で書けます。右上で勉強時間を記録できます。指でなぞるとページが動き、2本指で拡大できます。',
+  note:'日付と関係なく自由に書けるノートです。上の「ノート」ボタンから、ノートの切り替え・新規作成・名前の変更ができます。'};
 function render(){
-  let y,m;if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
-  $('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
+  let y,m;document.body.classList.toggle('notebook',state.view==='note');
+  if(state.view==='note'){const n=noteOf(state.note);$('title').innerHTML=`${esc(n?n.title:'ノート')}<small>${state.np}/${n?n.pages:1}</small>`}
+  else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
+  if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
   $('hint').textContent=HINTS[state.view];
   clearSel();layout();updateTools();flipAnim();
 }
@@ -487,6 +639,7 @@ const evs=e=>{const c=e.getCoalescedEvents&&e.getCoalescedEvents();return c&&c.l
 function addPoint(e,final){
   const [x,y,pr]=toPage(e);const a=cur.pts,n=a.length;
   if(cur.lasso){if(!n||Math.hypot(x-a[n-3],y-a[n-2])>2)a.push(x,y,pr);return}
+  if(cur.g)return;                                                  // 図形に補正したあとは点を足さない
   if(n&&!final&&Math.hypot(x-a[n-3],y-a[n-2])<0.35/scale)return;   // 画面上で約0.35pxより近い点は省く
   a.push(x,y,pr);
 }
@@ -498,32 +651,67 @@ function drawLive(){
   if(!cur)return drawSel();
   if(cur.lasso){const a=cur.pts;if(a.length<6)return;ctx.save();ctx.setLineDash([8,7]);ctx.strokeStyle=css.accent;ctx.lineWidth=2.4;ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let i=3;i<a.length;i+=3)ctx.lineTo(a[i],a[i+1]);ctx.closePath();ctx.stroke();ctx.restore();return}
-  drawStroke(ctx,{...cur,p:smooth(cur.pts)});
+  if(cur.stamp)return drawStroke(ctx,cur.stamp);
+  drawStroke(ctx,{...cur,p:cur.g?new Float32Array(cur.pts):smooth(cur.pts)});
+}
+// ---------- 図形の自動補正: 書き終わりでペンを止めると、まっすぐな線・円・四角形に整える ----------
+let snapT=0;
+function holdCheck(e){if(!cur||cur.lasso||cur.g||cur.stamp||!state.snap)return;
+  if(!cur.hold||Math.hypot(e.clientX-cur.hold.x,e.clientY-cur.hold.y)>4){cur.hold={x:e.clientX,y:e.clientY};clearTimeout(snapT);snapT=setTimeout(trySnap,600)}}
+function trySnap(){if(!cur||cur.lasso||cur.g||cur.stamp)return;const r=recognize(cur.pts,cur.t==='h');if(!r)return;cur.pts=r;cur.g=1;drawLive()}
+function densify(pts,pr){const out=[];for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1];const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/4));
+  for(let j=0;j<n;j++)out.push(ax+(bx-ax)*j/n,ay+(by-ay)*j/n,pr)}const l=pts[pts.length-1];out.push(l[0],l[1],pr);return out}
+function recognize(a,lineOnly){
+  const n=a.length/3;if(n<4)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,pr=0,len=0;
+  for(let i=0;i<a.length;i+=3){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1]);pr+=a[i+2];if(i)len+=Math.hypot(a[i]-a[i-3],a[i+1]-a[i-2])}
+  pr/=n;const W=x1-x0,H=y1-y0,diag=Math.hypot(W,H);if(diag<40)return null;
+  const ax=a[0],ay=a[1],bx=a[a.length-3],by=a[a.length-2],L=Math.hypot(bx-ax,by-ay);
+  // まっすぐな線
+  if(L>30&&len<L*1.2){let dev=0;for(let i=0;i<a.length;i+=3)dev=Math.max(dev,Math.abs((bx-ax)*(ay-a[i+1])-(ax-a[i])*(by-ay))/L);
+    if(dev<Math.max(5,L*0.07)){let ex=bx,ey=by;const ang=Math.atan2(by-ay,bx-ax),sn=Math.round(ang/(Math.PI/4))*(Math.PI/4);
+      if(Math.abs(ang-sn)<0.1){ex=ax+Math.cos(sn)*L;ey=ay+Math.sin(sn)*L}            // ほぼ水平・垂直・45°ならぴったりに
+      return densify([[ax,ay],[ex,ey]],pr)}}
+  if(lineOnly)return null;
+  // 閉じた形（円・四角）
+  if(L>diag*0.3||Math.min(W,H)<25||len<diag*1.8)return null;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=W/2,ry=H/2;let ee=0,re=0;const m=Math.min(W,H);
+  for(let i=0;i<a.length;i+=3){const dx=a[i]-cx,dy=a[i+1]-cy;ee+=Math.abs(Math.hypot(dx/rx,dy/ry)-1);
+    re+=Math.min(a[i]-x0,x1-a[i],a[i+1]-y0,y1-a[i+1])/m}
+  ee/=n;re/=n;
+  if(re<0.05&&re<ee*0.5)return densify([[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],pr);
+  if(ee<0.14){let Rx=rx,Ry=ry;if(Math.abs(rx/ry-1)<0.15)Rx=Ry=(rx+ry)/2;const pts=[];
+    const a0=Math.atan2(ay-cy,ax-cx);for(let i=0;i<=72;i++){const t=a0+i/72*Math.PI*2;pts.push([cx+Math.cos(t)*Rx,cy+Math.sin(t)*Ry])}return densify(pts,pr)}
+  return null;
 }
 function eraseAt(e){
   const [x,y]=toPage(e);const day=getDay(curKey());
   if(erasing.part){ // なぞった所だけ消す: 線を消しゴムの円の外側の部分に分ける
     const r=[5,10,20][state.w];const out=[];let changed=false;
-    for(const st of day.s){const lim=st.t==='h'?r+HL_W[st.w]/3:r,L=lim*lim,p=st.p;let any=false;
+    for(const st of day.s){if(st.t==='x'){if(hitStamp(st,x,y,r)){changed=true}else out.push(st);continue}
+      const lim=st.t==='h'?r+HL_W[st.w]/3:r,L=lim*lim,p=st.p;let any=false;
       for(let i=0;i<p.length;i+=3){const dx=p[i]-x,dy=p[i+1]-y;if(dx*dx+dy*dy<L){any=true;break}}
       if(!any){out.push(st);continue}
-      changed=true;let run=[];const flush=()=>{if(run.length>=6)out.push({t:st.t,c:st.c,w:st.w,p:new Float32Array(run)});run=[]};
+      changed=true;let run=[];const flush=()=>{if(run.length>=6){const o={t:st.t,c:st.c,w:st.w,p:new Float32Array(run)};if(st.g)o.g=1;out.push(o)}run=[]};
       for(let i=0;i<p.length;i+=3){const dx=p[i]-x,dy=p[i+1]-y;if(dx*dx+dy*dy<L)flush();else run.push(p[i],p[i+1],p[i+2])}
       flush()}
     if(changed){day.s=out;erasing.changed=true;drawInk()}
     return}const r=8+PEN_W[state.w]*2.5;const keep=[];let hit=false;
-  for(const st of day.s){let on=false;const lim=st.t==='h'?r+HL_W[st.w]/2:r;
+  for(const st of day.s){if(st.t==='x'){if(hitStamp(st,x,y,r)){erasing.push(st);hit=true}else keep.push(st);continue}
+    let on=false;const lim=st.t==='h'?r+HL_W[st.w]/2:r;
     for(let i=0;i<st.p.length;i+=3){const dx=st.p[i]-x,dy=st.p[i+1]-y;if(dx>-lim&&dx<lim&&dy>-lim&&dy<lim&&dx*dx+dy*dy<lim*lim){on=true;break}}
     if(on){erasing.push(st);hit=true}else keep.push(st)}
   if(hit){day.s=keep;drawInk()}
 }
+function hitStamp(st,x,y,r){const b=stampBox(st);return x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r}
 // 指でタップした場所から開くページ
 function tapTarget(x,y){
+  if(state.view==='note')return null;
   if(state.view==='year'){if(y<YP.HEAD)return null;const c=Math.floor(x/YP.CW),r=Math.floor((y-YP.HEAD)/YP.BH);if(c<0||c>3||r<0||r>2)return null;return'm-'+state.ym[0]+'-'+pad(r*4+c+1)}
-  const k=dateAt(x,y);return k?'d-'+k:null;
+  if(state.view==='day')return null;const k=dateAt(x,y);return k?'d-'+k:null;
 }
 function dateAt(x,y){
   if(state.view==='month'){if(y<MP.TOP)return null;const c=Math.floor(x/(MP.W/7)),r=Math.floor((y-MP.TOP)/MP.ROW);if(c<0||c>6||r<0||r>5)return null;return keyOf(addDays(monthStart(),r*7+c))}
+  if(state.view==='day')return state.key;
   if(state.view==='week'){if(y<WP.HEAD)return null;const c=Math.floor(x/WP.CW),r=Math.floor((y-WP.HEAD)/WP.ROWH);const i=r*4+c;if(c<0||c>3||r<0||r>1||i===7)return null;return keyOf(addDays(weekStart(parseKey(state.key)),i))}
   return null;
 }
@@ -531,7 +719,9 @@ function dateAt(x,y){
 // --- 投げ縄 ---
 function inPoly(x,y,poly){let c=false;for(let i=0,j=poly.length-2;i<poly.length;j=i,i+=2){const xi=poly[i],yi=poly[i+1],xj=poly[j],yj=poly[j+1];
   if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
-function boxOf(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const st of list){const w=strokeW(st)/2+10;
+function boxOf(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const st of list){
+  if(st.t==='x'){const b=stampBox(st);x0=Math.min(x0,b.x0-6);y0=Math.min(y0,b.y0-6);x1=Math.max(x1,b.x1+6);y1=Math.max(y1,b.y1+6);continue}
+  const w=strokeW(st)/2+10;
   for(let i=0;i<st.p.length;i+=3){x0=Math.min(x0,st.p[i]-w);x1=Math.max(x1,st.p[i]+w);y0=Math.min(y0,st.p[i+1]-w);y1=Math.max(y1,st.p[i+1]+w)}}return{x0,y0,x1,y1}}
 function finishLasso(){
   const a=cur.pts;cur=null;const poly=[];for(let i=0;i<a.length;i+=3)poly.push(a[i],a[i+1]);
@@ -539,14 +729,19 @@ function finishLasso(){
     for(let i=0;i<st.p.length;i+=3)if(inPoly(st.p[i],st.p[i+1],poly))inside++;if(n&&inside/n>=0.5)picked.push(st)}
   if(picked.length){sel={strokes:picked,box:boxOf(picked)};drawSel()}else clearSel();
 }
-function inSel(e){if(!sel)return false;const [x,y]=toPage(e),b=sel.box,m=14;return x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m}
+function onHandle(e){if(!sel)return false;const [x,y]=toPage(e);return Math.hypot(x-sel.box.x1,y-sel.box.y1)<26/scale}
+function inSel(e){if(!sel)return false;if(onHandle(e))return true;const [x,y]=toPage(e),b=sel.box,m=14;return x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m}
 function drawSel(){
   const P=page(),ctx=livec.getContext('2d');ctx.clearRect(0,0,P.W,P.H);const bar=$('selbar');
   if(!sel){bar.classList.remove('on');return}
   const dx=drag?drag.dx:0,dy=drag?drag.dy:0,b=sel.box;
-  if(drag){ctx.save();ctx.translate(dx,dy);drawAll(ctx,sel.strokes);ctx.restore()}
-  ctx.save();ctx.fillStyle=css.soft;ctx.globalAlpha=.25;ctx.fillRect(b.x0+dx,b.y0+dy,b.x1-b.x0,b.y1-b.y0);ctx.globalAlpha=1;
-  ctx.setLineDash([8,6]);ctx.strokeStyle=css.accent;ctx.lineWidth=2;ctx.strokeRect(b.x0+dx,b.y0+dy,b.x1-b.x0,b.y1-b.y0);ctx.restore();
+  const k=drag&&drag.resize?drag.s:1,bw=(b.x1-b.x0)*k,bh=(b.y1-b.y0)*k;
+  if(drag){ctx.save();if(drag.resize){ctx.translate(b.x0,b.y0);ctx.scale(k,k);ctx.translate(-b.x0,-b.y0)}else ctx.translate(dx,dy);drawAll(ctx,sel.strokes);ctx.restore()}
+  ctx.save();ctx.fillStyle=css.soft;ctx.globalAlpha=.25;ctx.fillRect(b.x0+dx,b.y0+dy,bw,bh);ctx.globalAlpha=1;
+  ctx.setLineDash([8,6]);ctx.strokeStyle=css.accent;ctx.lineWidth=2;ctx.strokeRect(b.x0+dx,b.y0+dy,bw,bh);ctx.setLineDash([]);
+  // 右下の角: 大きさを変えるつまみ
+  const hr=11/scale;ctx.fillStyle=css.paper;ctx.lineWidth=2.5/scale;ctx.beginPath();ctx.arc(b.x0+dx+bw,b.y0+dy+bh,hr,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(b.x0+dx+bw,b.y0+dy+bh,hr*0.45,0,7);ctx.fill();ctx.restore();
   if(drag){bar.classList.remove('on');return}
   bar.classList.add('on');
   const top=b.y0*scale-50,left=Math.max(6,Math.min(b.x0*scale,sheet.clientWidth-bar.offsetWidth-6));
@@ -554,9 +749,96 @@ function drawSel(){
 }
 function clearSel(){sel=null;drag=null;drawSel()}
 function moveStrokes(list,dx,dy){for(const st of list)for(let i=0;i<st.p.length;i+=3){st.p[i]+=dx;st.p[i+1]+=dy}}
+function scaleStrokes(list,ax,ay,k){for(const st of list){for(let i=0;i<st.p.length;i+=3){st.p[i]=ax+(st.p[i]-ax)*k;st.p[i+1]=ay+(st.p[i+1]-ay)*k}if(st.t==='x')st.z*=k}}
+const clone=st=>({...st,p:new Float32Array(st.p)});
+const H=k=>hist[k]||(hist[k]={u:[],r:[]});
+function pushH(k,a){const h=H(k);h.u.push(a);h.r=[]}
 $('seldel').onclick=()=>{if(!sel)return;const k=curKey(),day=getDay(k),h=hist[k]||(hist[k]={u:[],r:[]});
   day.s=day.s.filter(s=>!sel.strokes.includes(s));h.u.push({erase:sel.strokes});h.r=[];clearSel();drawInk();persist(k);updateTools()};
 $('seldone').onclick=clearSel;
+
+// ---------- 小さなメニュー ----------
+const menu=$('menu');let menuFor=null;
+function openMenu(anchor,html,onClick){
+  closePop();menu.innerHTML=html;menu.onclick=e=>{const b=e.target.closest('button');if(b)onClick(b,e)};menu.classList.add('on');menuFor=anchor;
+  const r=anchor.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+  menu.style.left=Math.max(10,Math.min(r.left+r.width/2-mw/2,innerWidth-mw-10))+'px';
+  menu.style.top=Math.max(10,r.bottom+6+mh>innerHeight-10?Math.max(10,r.top-6-mh):r.bottom+6)+'px';
+}
+function closeMenu(){menu.classList.remove('on');menuFor=null}
+document.addEventListener('pointerdown',e=>{if(menuFor&&!e.target.closest('#menu')&&!menuFor.contains(e.target))closeMenu()});
+
+// ---------- 投げ縄で選んだものの操作 ----------
+$('selcol').onclick=()=>{if(!sel)return;
+  openMenu($('selcol'),`<h2>選んだものの色を変える</h2><div class="sws">${state.pal.map(c=>`<button class="sw" data-c="${c}" aria-label="${c}"><i style="--c:${c}"></i></button>`).join('')}</div>`,b=>{
+    if(!b.dataset.c||!sel)return;const k=curKey(),list=sel.strokes;pushH(k,{recolor:list,old:list.map(s=>s.c),c:b.dataset.c});list.forEach(s=>s.c=b.dataset.c);
+    closeMenu();drawInk(drag?sel.strokes:null);drawSel();persist(k);updateTools()})};
+$('seldup').onclick=()=>{if(!sel)return;const k=curKey(),copies=sel.strokes.map(clone);moveStrokes(copies,24,24);
+  getDay(k).s=getDay(k).s.concat(copies);pushH(k,{addMany:copies});sel={strokes:copies,box:boxOf(copies)};drawInk();drawSel();persist(k);updateTools()};
+let clip=null;
+function toClip(){clip={strokes:sel.strokes.map(clone),box:{...sel.box},w:page().W,h:page().H};$('paste').classList.add('on')}
+$('selcopy').onclick=()=>{if(!sel)return;toClip();clearSel();toast('コピーしました。貼りたいページで「貼り付け」を押してください')};
+$('selcut').onclick=()=>{if(!sel)return;toClip();const k=curKey(),day=getDay(k);day.s=day.s.filter(s=>!sel.strokes.includes(s));pushH(k,{erase:sel.strokes});
+  clearSel();drawInk();persist(k);updateTools();toast('切り取りました。貼りたいページで「貼り付け」を押してください')};
+$('paste').onclick=()=>{if(!clip)return;const k=curKey(),P=page(),list=clip.strokes.map(clone),b=clip.box;
+  const bw=b.x1-b.x0,bh=b.y1-b.y0,s_=Math.min(1,(P.W-20)/bw,(P.H-20)/bh);if(s_<1)scaleStrokes(list,b.x0,b.y0,s_);
+  const nb=boxOf(list);moveStrokes(list,Math.min(0,P.W-10-nb.x1)+Math.max(0,10-nb.x0),Math.min(0,P.H-10-nb.y1)+Math.max(0,10-nb.y0));
+  getDay(k).s=getDay(k).s.concat(list);pushH(k,{addMany:list});state.t='l';savePrefs(false);
+  sel={strokes:list,box:boxOf(list)};drawInk();drawSel();persist(k);updateTools();
+  const r=sheet.getBoundingClientRect(),sr=scroller.getBoundingClientRect(),by=sel.box.y0*scale+r.top;if(by<sr.top||by>sr.bottom)scroller.scrollTop+=by-sr.top-80};
+
+// --- 別のページへ移す（延期） ---
+// 月・週のマス（日付の枠）の場所
+function cellRect(view,d,pageStart){ // pageStart: 月なら monthStart、週なら週の日曜
+  const i=Math.round((d-pageStart)/864e5);
+  if(view==='month'){if(i<0||i>41)return null;const cw=MP.W/7;return{x:(i%7)*cw,y:MP.TOP+Math.floor(i/7)*MP.ROW,w:cw,h:MP.ROW,top:44}}
+  if(i<0||i>6)return null;return{x:(i%4)*WP.CW,y:WP.HEAD+Math.floor(i/4)*WP.ROWH,w:WP.CW,h:WP.ROWH,top:62}}
+const msOf=d=>{const f=new Date(d.getFullYear(),d.getMonth(),1);return addDays(f,-f.getDay())};
+// 選択の中心がある日付
+function selDate(){if(!sel)return null;if(state.view==='day')return parseKey(state.key);const b=sel.box,k=dateAt((b.x0+b.x1)/2,(b.y0+b.y1)/2);return k?parseKey(k):null}
+const BK=k=>bk(k);
+const DAYAREA={x:110,y:DP.H0+8,w:DP.W-160,h:DP.HOUR*4};
+function sendTo(target,label,how){ // how(list): 選んだものの複製を、移す先の座標に直す
+  const k=curKey();if(target===k)return;const list=sel.strokes,added=list.map(clone);how(added);
+  const day=getDay(k);day.s=day.s.filter(s=>!list.includes(s));const t=getDay(target);t.s=t.s.concat(added);
+  pushH(k,{send:list,target,added});clearSel();closeMenu();drawInk();persist(k);persist(target);updateTools();drawBg();
+  toast(label+'へ移しました',{label:'見に行く',fn:()=>go(hashOfKey(target))});
+}
+function fitInto(list,b,r,maxS){const s_=Math.min(maxS,r.w/(b.x1-b.x0),r.h/(b.y1-b.y0));scaleStrokes(list,b.x0,b.y0,s_);moveStrokes(list,r.x-b.x0,r.y-b.y0)}
+function hashOfKey(k){k=k.replace(/^x-/,'');if(/^\d{4}-\d{2}-\d{2}$/.test(k))return'd-'+k;return k}
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+function moveOptions(){
+  const v=state.view,o=[],d=selDate();
+  if(v==='note'){const n=noteOf(state.note);if(state.np<n.pages)o.push(['np+1','次のページへ']);if(state.np>1)o.push(['np-1','前のページへ']);
+    for(const x of state.notes)if(x.id!==state.note)o.push(['note:'+x.id,'「'+x.title+'」へ']);return o}
+  if(d&&(v==='month'||v==='week')){o.push(['cell+1',`翌日（${md(addDays(d,1))}）のマスへ`],['cell+7',`1週間後（${md(addDays(d,7))}）のマスへ`],['cellday',`${md(d)} の日のページへ`])}
+  if(v==='day'){o.push(['day+1',`翌日（${md(addDays(d,1))}）のページへ`],['day+7',`1週間後（${md(addDays(d,7))}）のページへ`],['daycell',`${d.getMonth()+1}月のページの ${md(d)} のマスへ`])}
+  if(v==='month')o.push(['page+1','来月のページへ（同じ場所）']);if(v==='week')o.push(['page+1','来週のページへ（同じ場所）']);if(v==='year')o.push(['page+1','来年のページへ（同じ場所）']);
+  return o}
+function doMove(id,dateStr){
+  const v=state.view,d=selDate(),b=sel.box;
+  if(id==='np+1'||id==='np-1'){const np=state.np+(id==='np+1'?1:-1);return sendTo('n-'+state.note+'-'+np,np+'ページ目',()=>{})}
+  if(id.startsWith('note:')){const nid=id.slice(5);return sendTo('n-'+nid+'-1','「'+noteOf(nid).title+'」',()=>{})}
+  const cellMove=t=>{const src=v==='month'?cellRect('month',d,monthStart()):cellRect('week',d,weekStart(parseKey(state.key)));
+    let tk,dst;if(v==='month'){if(t.getMonth()===state.ym[1]&&t.getFullYear()===state.ym[0]){dst=cellRect('month',t,monthStart());tk=curKey()}else{dst=cellRect('month',t,msOf(t));tk=BK('m-'+t.getFullYear()+'-'+pad(t.getMonth()+1))}}
+    else{const ws=weekStart(parseKey(state.key));dst=cellRect('week',t,ws);tk=curKey();if(!dst){dst=cellRect('week',t,weekStart(t));tk=BK('w-'+keyOf(weekStart(t)))}}
+    const dx=dst.x-src.x,dy=dst.y-src.y;
+    if(tk===curKey()){const k=tk;moveStrokes(sel.strokes,dx,dy);pushH(k,{move:sel.strokes,dx,dy});sel.box=boxOf(sel.strokes);closeMenu();drawInk();drawSel();persist(k);updateTools();toast(md(t)+' のマスへ移しました');return}
+    sendTo(tk,md(t)+' のマス',l=>moveStrokes(l,dx,dy))};
+  if(id==='cell+1'||id==='cell+7')return cellMove(addDays(d,id==='cell+1'?1:7));
+  if(id==='date'){const t=parseKey(dateStr);if(v==='month'||v==='week')return cellMove(t);return sendTo(BK(keyOf(t)),md(t)+' のページ',()=>{})}
+  if(id==='cellday')return sendTo(BK(keyOf(d)),md(d)+' の日のページ',l=>fitInto(l,b,DAYAREA,2.5));
+  if(id==='day+1'||id==='day+7'){const t=addDays(d,id==='day+1'?1:7);return sendTo(BK(keyOf(t)),md(t)+' のページ',()=>{})}
+  if(id==='daycell'){const r=cellRect('month',d,msOf(d));return sendTo(BK('m-'+d.getFullYear()+'-'+pad(d.getMonth()+1)),md(d)+' のマス',l=>fitInto(l,b,{x:r.x+8,y:r.y+r.top,w:r.w-16,h:r.h-r.top-8},1))}
+  if(id==='page+1'){let t;if(v==='month'){const x=new Date(state.ym[0],state.ym[1]+1,1);t='m-'+x.getFullYear()+'-'+pad(x.getMonth()+1)}
+    else if(v==='week')t='w-'+keyOf(addDays(parseKey(state.key),7));else t='y-'+(state.ym[0]+1);
+    return sendTo(BK(t),v==='month'?'来月のページ':v==='week'?'来週のページ':'来年のページ',()=>{})}
+}
+$('selmove').onclick=()=>{if(!sel)return;const o=moveOptions(),datey=state.view==='month'||state.view==='week'?!!selDate():state.view==='day';
+  openMenu($('selmove'),`<h2>選んだものを移す</h2><div class="list">${o.map(([id,t])=>`<button data-mv="${esc(id)}">${esc(t)}</button>`).join('')}</div>
+    ${datey?`<h3>日付を選んで移す</h3><div class="row2"><input type="date" id="mvdate" value="${keyOf(addDays(selDate(),1))}"><button class="ok" data-mv="date" style="flex:none">移す</button></div>`:''}
+    ${o.length||datey?'':'<p class="empty">このページから移せる先はありません</p>'}`,b=>{
+    if(!b.dataset.mv||!sel)return;if(b.dataset.mv==='date'){const v=$('mvdate').value;if(!v)return;doMove('date',v)}else doMove(b.dataset.mv)})};
 
 inkc.addEventListener('pointerdown',e=>{
   closePop();
@@ -570,25 +852,34 @@ inkc.addEventListener('pointerdown',e=>{
   }
   if(e.button>0)return;
   e.preventDefault();try{inkc.setPointerCapture(e.pointerId)}catch(_){}
-  if(state.t==='l'){
+  if(state.t==='l'||(sel&&inSel(e))){
+    if(sel&&onHandle(e)){drag={resize:true,s:1,id:e.pointerId,w:sel.box.x1-sel.box.x0,h:sel.box.y1-sel.box.y0};drawInk(sel.strokes);drawSel();return}
     if(sel&&inSel(e)){const [x,y]=toPage(e);drag={x0:x,y0:y,dx:0,dy:0,id:e.pointerId};drawInk(sel.strokes);drawSel();return}
     clearSel();cur={lasso:true,pts:[],id:e.pointerId,touch};addPoint(e);return}
   if(state.t==='e'){erasing=state.em==='part'?{part:true,before:getDay(curKey()).s.slice(),changed:false}:[];eraseAt(e);return}
-  cur={t:state.t,c:state.c,w:state.w,pts:[],id:e.pointerId,touch};addPoint(e);drawLive();
+  if(state.t==='s'){clearSel();const [x,y]=toPage(e);const wd=isWord(state.stamp);
+    cur={stamp:{t:'x',c:state.c,w:state.w,s:state.stamp,z:(wd?[20,26,34]:[30,44,64])[state.w],p:new Float32Array([x,y,1])},id:e.pointerId,touch};drawLive();return}
+  cur={t:state.t,c:state.c,w:state.w,pts:[],id:e.pointerId,touch};addPoint(e);drawLive();holdCheck(e);
 });
 inkc.addEventListener('pointermove',e=>{
   if(tap&&e.pointerId===tap.id&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;
+  if(drag&&drag.resize&&e.pointerId===drag.id){const [x,y]=toPage(e),b=sel.box;
+    drag.s=Math.max(0.2,Math.min(6,((x-b.x0)*drag.w+(y-b.y0)*drag.h)/(drag.w*drag.w+drag.h*drag.h)));if(!liveReq)liveReq=requestAnimationFrame(()=>{liveReq=0;drawSel()});return}
   if(drag&&e.pointerId===drag.id){const [x,y]=toPage(e);drag.dx=x-drag.x0;drag.dy=y-drag.y0;if(!liveReq)liveReq=requestAnimationFrame(()=>{liveReq=0;drawSel()});return}
   if(erasing){for(const ev of evs(e))eraseAt(ev);return}
   if(!cur||e.pointerId!==cur.id)return;
-  for(const ev of evs(e))addPoint(ev);
+  if(cur.stamp){const [x,y]=toPage(e);cur.stamp.p[0]=x;cur.stamp.p[1]=y;if(!liveReq)liveReq=requestAnimationFrame(drawLive);return}
+  for(const ev of evs(e))addPoint(ev);holdCheck(e);
   if(!liveReq)liveReq=requestAnimationFrame(drawLive);
 });
 function endStroke(e){
   if(e.pointerType==='pen'){penDown=false;lastPen=Date.now();lock=null}
   if(tap&&e.pointerId===tap.id){const ok=e.type==='pointerup'&&Date.now()-tap.t<450&&!palmTime();tap=null;
     if(ok){const [x,y]=toPage(e);const h=tapTarget(x,y);if(h)go(h)}return}
-  const k=curKey(),h=hist[k]||(hist[k]={u:[],r:[]});
+  const k=curKey(),h=H(k);
+  if(drag&&drag.resize&&e.pointerId===drag.id){const s_=drag.s;drag=null;
+    if(Math.abs(s_-1)>0.01&&e.type==='pointerup'){const b=sel.box;scaleStrokes(sel.strokes,b.x0,b.y0,s_);sel.box=boxOf(sel.strokes);pushH(k,{scale:sel.strokes,ax:b.x0,ay:b.y0,s:s_});persist(k)}
+    drawInk();drawSel();updateTools();return}
   if(drag&&e.pointerId===drag.id){const {dx,dy}=drag;drag=null;
     if(Math.abs(dx)+Math.abs(dy)>0.5&&e.type==='pointerup'){moveStrokes(sel.strokes,dx,dy);sel.box=boxOf(sel.strokes);h.u.push({move:sel.strokes,dx,dy});h.r=[];persist(k)}
     drawInk();drawSel();updateTools();return}
@@ -596,9 +887,12 @@ function endStroke(e){
     else if(erasing.length){h.u.push({erase:erasing});h.r=[];persist(k)}erasing=null;updateTools();return}
   if(!cur||e.pointerId!==cur.id)return;
   if(cur.lasso){finishLasso();return}
+  clearTimeout(snapT);
   if(e.type==='pointercancel'&&cur.touch){cur=null;drawLive();return}
-  if(e.type==='pointerup')addPoint(e,true);
-  const st={t:cur.t,c:cur.c,w:cur.w,p:smooth(cur.pts)};cur=null;
+  let st;
+  if(cur.stamp)st=cur.stamp;
+  else{if(e.type==='pointerup')addPoint(e,true);st={t:cur.t,c:cur.c,w:cur.w,p:cur.g?new Float32Array(cur.pts):smooth(cur.pts)};if(cur.g)st.g=1}
+  cur=null;
   getDay(k).s.push(st);h.u.push({add:st});h.r=[];
   drawStroke(inkc.getContext('2d'),st);if(st.t==='h')drawInk();
   drawLive();persist(k);updateTools();
@@ -619,19 +913,27 @@ scroller.addEventListener('scroll',()=>{if(penDown&&lock){if(scroller.scrollTop!
 
 function undo(){const k=curKey(),h=hist[k];if(!h||!h.u.length)return;clearSel();const a=h.u.pop();const day=getDay(k);
   if(a.add)day.s=day.s.filter(s=>s!==a.add);else if(a.erase)day.s=day.s.concat(a.erase);else if(a.clear)day.s=a.clear.concat(day.s);else if(a.move)moveStrokes(a.move,-a.dx,-a.dy);else if(a.before)day.s=a.before.slice();
+  else if(a.addMany)day.s=day.s.filter(s=>!a.addMany.includes(s));else if(a.scale)scaleStrokes(a.scale,a.ax,a.ay,1/a.s);else if(a.recolor)a.recolor.forEach((s,i)=>s.c=a.old[i]);
+  else if(a.send){day.s=day.s.concat(a.send);const t=getDay(a.target);t.s=t.s.filter(s=>!a.added.includes(s));persist(a.target)}
   h.r.push(a);drawInk();persist(k);updateTools()}
 function redo(){const k=curKey(),h=hist[k];if(!h||!h.r.length)return;clearSel();const a=h.r.pop();const day=getDay(k);
   if(a.add)day.s.push(a.add);else if(a.erase)day.s=day.s.filter(s=>!a.erase.includes(s));else if(a.clear)day.s=[];else if(a.move)moveStrokes(a.move,a.dx,a.dy);else if(a.after)day.s=a.after.slice();
+  else if(a.addMany)day.s=day.s.concat(a.addMany);else if(a.scale)scaleStrokes(a.scale,a.ax,a.ay,a.s);else if(a.recolor)a.recolor.forEach(s=>s.c=a.c);
+  else if(a.send){day.s=day.s.filter(s=>!a.send.includes(s));const t=getDay(a.target);t.s=t.s.concat(a.added);persist(a.target)}
   h.u.push(a);drawInk();persist(k);updateTools()}
 $('undo').onclick=undo;$('redo').onclick=redo;
 $('clear').onclick=()=>{if(!getDay(curKey()).s.length)return;
   let what;if(state.view==='year')what=`${state.ym[0]}年のページ`;else if(state.view==='month')what=`${state.ym[1]+1}月のページ`;else if(state.view==='week'){const s=weekStart(parseKey(state.key));what=`${s.getMonth()+1}月${s.getDate()}日からの週のページ`}
+  else if(state.view==='note'){const n=noteOf(state.note);what=`ノート「${n.title}」の${state.np}ページ目`}
   else{const d=parseKey(state.key);what=`${d.getMonth()+1}月${d.getDate()}日のページ`}
-  $('dlgmsg').textContent=`「${bookLabel()}」の${what}の書き込みをすべて消しますか？（取り消しで戻せます）`;$('dlg').classList.add('on');$('dlgno').focus()};
-$('dlgno').onclick=()=>$('dlg').classList.remove('on');
-$('dlgyes').onclick=()=>{const k=curKey(),day=getDay(k),h=hist[k]||(hist[k]={u:[],r:[]});clearSel();h.u.push({clear:day.s});h.r=[];day.s=[];
+  dlgCb=null;$('dlgmsg').textContent=state.view==='note'?`${what}の書き込みをすべて消しますか？（取り消しで戻せます）`:`「${bookLabel()}」の${what}の書き込みをすべて消しますか？（取り消しで戻せます）`;$('dlg').classList.add('on');$('dlgno').focus()};
+$('dlgno').onclick=()=>{$('dlg').classList.remove('on');dlgCb=null};
+let dlgCb=null;function confirmDlg(msg,cb){$('dlgmsg').textContent=msg;dlgCb=cb;$('dlg').classList.add('on');$('dlgno').focus()}
+$('dlgyes').onclick=()=>{if(dlgCb){const f=dlgCb;dlgCb=null;$('dlg').classList.remove('on');f();return}const k=curKey(),day=getDay(k),h=hist[k]||(hist[k]={u:[],r:[]});clearSel();h.u.push({clear:day.s});h.r=[];day.s=[];
   $('dlg').classList.remove('on');drawInk();persist(k);updateTools()};
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea')){if(e.key==='Enter'&&e.target.closest('#menu')){const b=e.target.closest('.row2,.form')?.querySelector('.ok');if(b)b.click()}return}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#menu input')){const b=e.target.closest('.row2,.form')?.querySelector('.ok');if(b)b.click()}
   if(e.key==='Escape'){closePop();clearSel();$('dlg').classList.remove('on');$('imgdlg').classList.remove('on')}
   if((e.key==='Delete'||e.key==='Backspace')&&sel)$('seldel').click()});
 
@@ -642,9 +944,12 @@ function renderPal(){
 }
 function updateTools(){
   $('tools').classList.toggle('mini',!!state.mini);$('tools').classList.toggle('erasing',state.t==='e');
+  $('tools').classList.toggle('pening',state.t==='p'||state.t==='h');$('tools').classList.toggle('stamping',state.t==='s');
+  $('snapb').setAttribute('aria-pressed',state.snap);$('snapb').textContent='図形補正 '+(state.snap?'ON':'OFF');
+  for(const b of document.querySelectorAll('#stamps [data-st]'))b.setAttribute('aria-pressed',b.dataset.st===state.stamp);
   for(const b of document.querySelectorAll('.emode button'))b.setAttribute('aria-pressed',b.dataset.em===state.em);$('fold').setAttribute('aria-expanded',!state.mini);
   $('fold').setAttribute('aria-label',state.mini?'道具を表示':'道具をしまう');
-  const colorTool=state.t==='p'||state.t==='h';
+  const colorTool=state.t==='p'||state.t==='h'||state.t==='s';
   for(const b of document.querySelectorAll('.sw'))b.setAttribute('aria-pressed',state.pal[+b.dataset.i]===state.c&&colorTool);
   for(const b of document.querySelectorAll('.tool[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===state.t);
   for(const b of document.querySelectorAll('.sz'))b.setAttribute('aria-pressed',+b.dataset.w===state.w);
@@ -653,8 +958,11 @@ function updateTools(){
 }
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('sw')){const i=+b.dataset.i;
-    if(state.pal[i]===state.c&&(state.t==='p'||state.t==='h')){openPop(i,b);return}   // 選んでいる色をもう一度タップで編集
-    state.c=state.pal[i];if(state.t!=='h')state.t='p';clearSel();closePop()}
+    if(state.pal[i]===state.c&&(state.t==='p'||state.t==='h'||state.t==='s')){openPop(i,b);return}   // 選んでいる色をもう一度タップで編集
+    state.c=state.pal[i];if(state.t!=='h'&&state.t!=='s')state.t='p';clearSel();closePop()}
+  else if(b.id==='snapb')state.snap=!state.snap;
+  else if(b.dataset.st)state.stamp=b.dataset.st;
+  else if(b.id==='stadd'){openWords(b);return}
   else if(b.dataset.em)state.em=b.dataset.em;
   else if(b.dataset.t){state.t=b.dataset.t;clearSel()}else if(b.dataset.w)state.w=+b.dataset.w;
   else if(b.id==='finger')state.finger=!state.finger;
@@ -674,7 +982,19 @@ function openPop(i,anchor){
   const r=anchor.getBoundingClientRect(),pw=pop.offsetWidth;
   pop.style.left=Math.max(10,Math.min(r.left+r.width/2-pw/2,innerWidth-pw-10))+'px';pop.style.top=(r.bottom+6)+'px';
 }
-function closePop(){$('pop').classList.remove('on');popI=-1}
+function closePop(){$('pop').classList.remove('on');popI=-1;closeMenu()}
+// ---------- スタンプ ----------
+function renderStamps(){
+  if(!SYMS.includes(state.stamp)&&!state.words.includes(state.stamp))state.stamp='✓';
+  $('stamps').innerHTML=SYMS.map(t=>`<button data-st="${t}" aria-label="スタンプ ${t}">${VS(t)}</button>`).join('')+
+    state.words.map(t=>`<button class="wd" data-st="${esc(t)}">${esc(t)}</button>`).join('')+'<button id="stadd" aria-label="スタンプの言葉を編集">＋</button>';
+  updateTools()}
+function openWords(anchor){
+  const html=()=>`<h2>言葉のスタンプ</h2><div class="list">${state.words.map((w,i)=>`<div class="item"><span class="nm">${esc(w)}</span><button class="x" data-del="${i}" aria-label="${esc(w)}を消す">✕</button></div>`).join('')||'<p class="empty">まだありません</p>'}</div>
+    <div class="form"><div class="row2"><input type="text" id="wdin" maxlength="8" placeholder="例: 部活、バイト"><button class="ok" data-add="1" style="flex:none">追加</button></div></div>`;
+  const handler=b=>{if(b.dataset.del!=null){state.words.splice(+b.dataset.del,1)}else if(b.dataset.add){const v=$('wdin').value.trim().slice(0,8);if(!v||state.words.includes(v))return;state.words.push(v);state.stamp=v}else return;
+    savePrefs(true);renderStamps();openMenu($('stadd'),html(),handler)};
+  openMenu(anchor,html(),handler)}
 function setPopColor(c){if(popI<0)return;c=c.toLowerCase();state.pal[popI]=c;state.c=c;savePrefs(true);renderPal();
   for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.c===c);$('popin').value=c}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPopColor(b.dataset.c)});
@@ -684,13 +1004,15 @@ $('popdel').onclick=()=>{if(popI<0||state.pal.length<=1)return;state.pal.splice(
 document.addEventListener('pointerdown',e=>{if(popI>=0&&!e.target.closest('#pop')&&!e.target.closest('.sw')&&!e.target.closest('#addc'))closePop()});
 
 // ---------- 画像で保存 ----------
-let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+let toastT=0;function toast(t,act){const el=$('toast');el.textContent=t;
+  if(act){const b=document.createElement('button');b.textContent=act.label;b.className='tact';b.onclick=()=>{el.classList.remove('on');act.fn()};el.appendChild(b)}
+  el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),act?5000:2600)}
 $('saveimg').onclick=async()=>{
   clearSel();const P=page(),S=state.view==='day'?2:1.6;
   const c=document.createElement('canvas');c.width=Math.round(P.W*S);c.height=Math.round(P.H*S);const ctx=c.getContext('2d');
-  ctx.scale(S,S);ctx.fillStyle=css.paper;ctx.fillRect(0,0,P.W,P.H);drawBgTo(ctx);drawAll(ctx,getDay(curKey()).s);
+  ctx.scale(S,S);ctx.fillStyle=css.paper;ctx.fillRect(0,0,P.W,P.H);exporting=true;drawBgTo(ctx);exporting=false;drawAll(ctx,getDay(curKey()).s);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('画像を作れませんでした');return}
-  const name=`calendar-${state.book==='done'?'done':'plan'}-${baseKey()}.png`;
+  const name=state.view==='note'?`note-${(noteOf(state.note)||{}).title}-${state.np}.png`:`calendar-${state.book==='done'?'done':'plan'}-${baseKey()}.png`;
   if(dl){try{await dl.save({filename:name,data:blob});toast('画像を保存しました');return}
     catch(err){if(err&&err.code==='declined')return;if(err&&err.code==='rate_limited'){toast('少し待ってからもう一度お試しください');return}}}
   if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return}
@@ -702,35 +1024,118 @@ $('imgclose').onclick=()=>$('imgdlg').classList.remove('on');
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function route(){
   const h=location.hash.slice(1);let m;
-  if((m=h.match(/^d-(\d{4})-(\d{2})-(\d{2})$/))){state.view='day';state.key=`${m[1]}-${m[2]}-${m[3]}`}
+  if((m=h.match(/^n-([a-z0-9]+)-(\d+)$/))&&noteOf(m[1])){state.view='note';state.note=m[1];state.np=Math.max(1,Math.min(noteOf(m[1]).pages,+m[2]))}
+  else if((m=h.match(/^d-(\d{4})-(\d{2})-(\d{2})$/))){state.view='day';state.key=`${m[1]}-${m[2]}-${m[3]}`}
   else if((m=h.match(/^w-(\d{4})-(\d{2})-(\d{2})$/))){state.view='week';state.key=keyOf(weekStart(parseKey(`${m[1]}-${m[2]}-${m[3]}`)))}
   else if((m=h.match(/^m-(\d{4})-(\d{2})$/))){state.view='month';state.ym=[+m[1],+m[2]-1]}
   else if((m=h.match(/^y-(\d{4})$/))){state.view='year';const t=new Date();state.ym=[+m[1],+m[1]===t.getFullYear()?t.getMonth():0]}
   else{state.view='month';const t=new Date();state.ym=[t.getFullYear(),t.getMonth()]}
   if(state.view==='week'||state.view==='day'){const d=parseKey(state.key);state.ym=[d.getFullYear(),d.getMonth()]}
-  for(const [id,v] of[['vy','year'],['vm','month'],['vw','week'],['vd','day']])$(id).setAttribute('aria-pressed',state.view===v);
-  const nm={year:['前の年','次の年'],month:['前の月','次の月'],week:['前の週','次の週'],day:['前の日','次の日']}[state.view];
+  for(const [id,v] of[['vy','year'],['vm','month'],['vw','week'],['vd','day'],['vn','note']])$(id).setAttribute('aria-pressed',state.view===v);
+  const nm={year:['前の年','次の年'],month:['前の月','次の月'],week:['前の週','次の週'],day:['前の日','次の日'],note:['前のページ','次のページ']}[state.view];
   $('prev').setAttribute('aria-label',nm[0]);$('next').setAttribute('aria-label',nm[1]);
   closePop();scroller.scrollTop=0;scroller.scrollLeft=0;render();
 }
 const mHash=(y,m)=>{const d=new Date(y,m,1);return'm-'+d.getFullYear()+'-'+pad(d.getMonth()+1)};
 // 月表示から週・日へ移るときの基準日（今月なら今日、ほかの月なら1日）
-function anchorDay(){if(state.view==='week'||state.view==='day')return parseKey(state.key);const t=new Date();
+function anchorDay(){if(state.view==='note')return new Date();if(state.view==='week'||state.view==='day')return parseKey(state.key);const t=new Date();
   return state.ym[0]===t.getFullYear()&&state.ym[1]===t.getMonth()?t:new Date(state.ym[0],state.ym[1],1)}
-function step(n){
+function step(n,swipe){
+  if(state.view==='note'){const nt=noteOf(state.note),p=state.np+n;if(p<1)return;
+    if(p>nt.pages){if(swipe)return;nt.pages++;savePrefs(true);toast('ページを追加しました（'+p+'ページ目）')}
+    go('n-'+state.note+'-'+p);return}
   if(state.view==='year')go('y-'+(state.ym[0]+n));
   else if(state.view==='month')go(mHash(state.ym[0],state.ym[1]+n));
   else if(state.view==='week')go('w-'+keyOf(addDays(parseKey(state.key),7*n)));
   else go('d-'+keyOf(addDays(parseKey(state.key),n)));
 }
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('today').onclick=()=>{const t=new Date();go(state.view==='year'?'y-'+t.getFullYear():state.view==='month'?mHash(t.getFullYear(),t.getMonth()):state.view==='week'?'w-'+keyOf(weekStart(t)):'d-'+keyOf(t))};
+$('today').onclick=()=>{const t=new Date();if(state.view==='note'){go(mHash(t.getFullYear(),t.getMonth()));return}go(state.view==='year'?'y-'+t.getFullYear():state.view==='month'?mHash(t.getFullYear(),t.getMonth()):state.view==='week'?'w-'+keyOf(weekStart(t)):'d-'+keyOf(t))};
 $('vy').onclick=()=>{if(state.view!=='year')go('y-'+state.ym[0])};
 $('vm').onclick=()=>{const d=anchorDay();go(mHash(d.getFullYear(),d.getMonth()))};
 $('vw').onclick=()=>{if(state.view!=='week')go('w-'+keyOf(weekStart(anchorDay())))};
 $('vd').onclick=()=>{if(state.view==='day')return;let d=anchorDay();
   if(state.view==='week'){const t=new Date(),s=weekStart(d);if(t>=s&&t<addDays(s,7))d=t}go('d-'+keyOf(d))};
 window.addEventListener('hashchange',route);
+
+// ---------- ノート（日付と関係ない自由なページ） ----------
+const PAPERS=[['grid','方眼'],['line','罫線'],['dot','ドット'],['plain','無地']];
+let noteEdit=null;
+function noteHtml(){
+  const list=state.notes.map(n=>noteEdit===n.id?`<div class="form" style="background:var(--chip);border-radius:14px;padding:10px">
+      <input type="text" id="nttitle" value="${esc(n.title)}" maxlength="40" aria-label="ノートの名前">
+      <div class="chips">${PAPERS.map(([v,t])=>`<button data-paper="${v}" aria-pressed="${n.paper===v}">${t}</button>`).join('')}</div>
+      <div class="row2"><button class="danger" data-ndel="${n.id}">ノートを消す</button><button class="ok" data-nsave="${n.id}">OK</button></div></div>`
+    :`<div class="item"><button class="nm" data-open="${n.id}">${state.view==='note'&&state.note===n.id?'● ':''}${esc(n.title)}<small style="color:var(--sub)">　${n.pages}ページ</small></button><button data-edit="${n.id}" aria-label="${esc(n.title)}を編集">✎</button></div>`).join('');
+  return`<h2>ノート</h2><div class="list">${list||'<p class="empty">テスト計画・時間割・アイデアメモなど、日付と関係ないページを作れます。</p>'}</div>
+    <h3>新しいノート</h3><div class="form"><input type="text" id="ntnew" maxlength="40" placeholder="例: テスト計画、時間割、アイデアメモ">
+    <div class="chips" id="ntpaper">${PAPERS.map(([v,t],i)=>`<button data-np="${v}" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
+    <button class="ok" data-create="1">作る</button></div>`}
+function openNotes(){
+  const handler=b=>{const d=b.dataset;
+    if(d.open){closeMenu();noteEdit=null;go('n-'+d.open+'-1');return}
+    if(d.edit){noteEdit=d.edit}
+    else if(d.paper){for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);return}
+    else if(d.np){for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);return}
+    else if(d.nsave){const n=noteOf(d.nsave);n.title=$('nttitle').value.trim().slice(0,40)||n.title;const pb=menu.querySelector('[data-paper][aria-pressed=true]');if(pb)n.paper=pb.dataset.paper;
+      noteEdit=null;savePrefs(true);if(state.view==='note'&&state.note===n.id)render()}
+    else if(d.ndel){const n=noteOf(d.ndel);closeMenu();confirmDlg(`ノート「${n.title}」と、その中の${n.pages}ページの書き込みをすべて消しますか？（元に戻せません）`,()=>{
+        for(let i=1;i<=Math.max(n.pages,60);i++){const k='n-'+n.id+'-'+i;if(days[k]&&days[k].s.length){days[k].s=[];persist(k)}}
+        state.notes=state.notes.filter(x=>x!==n);noteEdit=null;savePrefs(true);if(state.view==='note'&&state.note===n.id){const t=new Date();go(mHash(t.getFullYear(),t.getMonth()))}});return}
+    else if(d.create){const t=$('ntnew').value.trim().slice(0,40)||'ノート'+(state.notes.length+1);const pb=menu.querySelector('[data-np][aria-pressed=true]');
+      const n={id:Math.random().toString(36).slice(2,9).replace(/[^a-z0-9]/g,'a').padEnd(7,'a'),title:t,paper:pb?pb.dataset.np:'grid',pages:1};
+      state.notes.push(n);savePrefs(true);closeMenu();go('n-'+n.id+'-1');return}
+    else return;
+    openMenu($('vn'),noteHtml(),handler)};
+  openMenu($('vn'),noteHtml(),handler)}
+$('vn').onclick=openNotes;
+
+// ---------- カウントダウン ----------
+function nextEvent(){let best=null;for(const e of state.events){const n=daysTo(e.date);if(n>=0&&(!best||n<best.n))best={...e,n}}return best}
+function renderCd(){const e=nextEvent(),b=$('cdb');
+  b.innerHTML=e?(e.n===0?`${esc(e.name)} <b>今日！</b>`:`${esc(e.name)}まで あと<b>${e.n}</b>日`):'<span>⏳</span><span class="lb">カウントダウン</span>';
+  b.setAttribute('aria-label',e?(e.n===0?e.name+'は今日':e.name+'まであと'+e.n+'日'):'カウントダウンを追加')}
+function cdHtml(){const ev=state.events.slice().sort((a,b)=>a.date<b.date?-1:1);
+  return`<h2>カウントダウン</h2><div class="list">${ev.map(e=>{const n=daysTo(e.date),d=parseKey(e.date);
+    return`<div class="item"><span class="nm">${esc(e.name)}<small style="color:var(--sub)">　${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）</small></span><b style="color:var(--accent);white-space:nowrap">${n>0?'あと'+n+'日':n===0?'今日！':'終了'}</b><button class="x" data-del="${e.id}" aria-label="${esc(e.name)}を消す">✕</button></div>`}).join('')||'<p class="empty">試験や締切などを入れると、上に「あと○日」と出ます。カレンダーの日付にも名前が出ます。</p>'}</div>
+  <h3>追加する</h3><div class="form"><input type="text" id="cdname" maxlength="30" placeholder="例: TOEIC、期末テスト"><input type="date" id="cddate" value="${keyOf(addDays(new Date(),30))}"><button class="ok" data-add="1">追加</button></div>`}
+$('cdb').onclick=()=>{const handler=b=>{
+    if(b.dataset.del){state.events=state.events.filter(e=>e.id!==b.dataset.del)}
+    else if(b.dataset.add){const n=$('cdname').value.trim().slice(0,30),d=$('cddate').value;if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast('名前と日付を入れてください');
+      state.events.push({id:Math.random().toString(36).slice(2,8),name:n,date:d})}else return;
+    savePrefs(true);renderCd();drawBg();openMenu($('cdb'),cdHtml(),handler)};
+  openMenu($('cdb'),cdHtml(),handler)};
+
+// ---------- 勉強時間（0.5時間ずつ記録して、週・月の合計をグラフで） ----------
+function setHours(d,v){const k=hKey(d),m=hours[k]||(hours[k]={k,u:0,d:{}});v=Math.max(0,Math.min(24,Math.round(v*2)/2));
+  if(v)m.d[d.getDate()]=v;else delete m.d[d.getDate()];m.u=Date.now();saveLocal(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>pushRemote(k),700)}
+function placeStudy(){const el=$('study');if(state.view!=='day'){el.classList.remove('on');return}
+  el.classList.add('on');updateStudy();const w=el.offsetWidth;el.style.left=Math.max(8,(DP.W-40)*scale-w)+'px';el.style.top=Math.round(96*scale)+'px'}
+function updateStudy(){if(state.view==='day')$('hv').textContent=fmtH(hoursOf(parseKey(state.key)))}
+$('hm').onclick=()=>{const d=parseKey(state.key);setHours(d,hoursOf(d)-0.5);updateStudy()};
+$('hp').onclick=()=>{const d=parseKey(state.key);setHours(d,hoursOf(d)+0.5);updateStudy()};
+let stv={mode:'week',d:new Date(),pick:null};
+function studyHtml(){
+  const t=new Date(),wk=stv.mode==='week';let a,b;
+  if(wk){a=weekStart(stv.d);b=addDays(a,6)}else{a=new Date(stv.d.getFullYear(),stv.d.getMonth(),1);b=new Date(stv.d.getFullYear(),stv.d.getMonth()+1,0)}
+  const list=[];for(let d=a;d<=b;d=addDays(d,1))list.push(d);const vals=list.map(hoursOf),tot=vals.reduce((x,y)=>x+y,0),mx=Math.max(4,...vals);
+  const nm=wk?`${md(a)} – ${md(b)}`:`${a.getFullYear()}年${a.getMonth()+1}月`;
+  const pk=stv.pick!=null&&list[stv.pick]?`<b>${md(list[stv.pick])}（${WD[list[stv.pick].getDay()]}）</b> ${fmtH(vals[stv.pick])} 時間`:'棒をタップすると、その日の時間が出ます';
+  const studied=vals.filter(v=>v>0).length;
+  return`<h2>勉強時間</h2><div class="chips" style="justify-content:center;margin-bottom:6px"><button data-mode="week" aria-pressed="${wk}">週</button><button data-mode="month" aria-pressed="${!wk}">月</button></div>
+    <div class="st-head"><button data-nav="-1" aria-label="前へ">‹</button><span class="nm">${nm}</span><button data-nav="1" aria-label="次へ">›</button></div>
+    <div class="st-total">合計<b>${fmtH(tot)}</b>時間${studied?`<span>（${studied}日・1日平均 ${fmtH(tot/studied)}時間）</span>`:''}</div>
+    <div class="bars${wk?'':' month'}" role="img" aria-label="${nm}の勉強時間 合計${fmtH(tot)}時間">${list.map((d,i)=>`<button data-bar="${i}" aria-pressed="${stv.pick===i}" aria-label="${md(d)} ${fmtH(vals[i])}時間"><i style="height:${vals[i]/mx*100}%"></i></button>`).join('')}</div>
+    <div class="blabels${wk?'':' month'}">${list.map((d,i)=>`<span style="${d.getDay()===0?'color:var(--sun)':d.getDay()===6?'color:var(--sat)':''}">${wk?WD[d.getDay()]:(d.getDate()===1||d.getDate()%5===0?d.getDate():'')}</span>`).join('')}</div>
+    <p class="st-pick">${pk}</p>
+    <div class="st-today"><span>今日（${md(t)}）</span><button data-h="-0.5" aria-label="30分減らす">−</button><b>${fmtH(hoursOf(t))} 時間</b><button data-h="0.5" aria-label="30分増やす">+</button></div>`}
+$('studyb').onclick=()=>{stv={mode:'week',d:new Date(),pick:null};const handler=b=>{const d=b.dataset;
+    if(d.mode){stv.mode=d.mode;stv.pick=null}
+    else if(d.nav){stv.d=stv.mode==='week'?addDays(stv.d,7*d.nav):new Date(stv.d.getFullYear(),stv.d.getMonth()+ +d.nav,1);stv.pick=null}
+    else if(d.bar!=null)stv.pick=+d.bar===stv.pick?null:+d.bar;
+    else if(d.h){const t=new Date();setHours(t,hoursOf(t)+ +d.h);updateStudy();drawBg()}else return;
+    openMenu($('studyb'),studyHtml(),handler)};
+  openMenu($('studyb'),studyHtml(),handler)};
 function setBook(b){if(state.book===b)return;state.book=b;savePrefs(false);
   document.documentElement.dataset.book=b;$('bp').setAttribute('aria-pressed',b==='plan');$('bd').setAttribute('aria-pressed',b==='done');
   readColors();render()}
@@ -769,7 +1174,7 @@ scroller.addEventListener('touchstart',e=>{const t=e.touches[0];
 scroller.addEventListener('touchmove',e=>{if(e.touches.length>1)sw=null},{passive:true});
 scroller.addEventListener('touchend',e=>{if(!sw||e.touches.length)return;const t=e.changedTouches[0];
   const dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
-  if(dt<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!palmTime()){flip=dx<0?1:-1;tap=null;step(flip)}},{passive:true});
+  if(dt<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!palmTime()){flip=dx<0?1:-1;tap=null;step(flip,true)}},{passive:true});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function flipAnim(){if(!flip||reduce.matches||!sheet.animate){flip=0;return}
   sheet.animate([{transform:`translateX(${flip*48}px)`,opacity:.35},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'});flip=0}
@@ -780,7 +1185,8 @@ new MutationObserver(retheme).observe(document.documentElement,{attributes:true,
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
 if(document.fonts)document.fonts.ready.then(()=>drawBg());
 
-readColors();renderPal();route();
+readColors();renderPal();renderStamps();renderCd();route();
+setInterval(()=>{renderCd()},60000);
 }
 </script>
 </body>
