@@ -6,6 +6,7 @@
 <title>手書きカレンダー</title>
 <meta name="claude:search" content="Apple Pencilで手書きできるカレンダー手帳です。月・週・日のページに直接書き込め、やることとやったことの2冊を切り替えられます。投げ縄で書いた文字を囲んで別の日へ動かしたり、ページを画像で保存したり、ピンチで拡大もできます。白い紙に丸い文字のシンプルでかわいいデジタルプランナー。">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="カレンダー">
 <meta name="theme-color" content="#fbf5f2">
@@ -207,6 +208,7 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
     <button class="chip" id="cdb" aria-label="カウントダウン"></button>
     <button class="chip" id="studyb" aria-label="勉強時間"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span class="lb">勉強時間</span></button>
     <button class="save" id="saveimg" aria-label="このページを画像で保存"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><span>画像で保存</span></button>
+    <button class="chip" id="moreb" aria-label="バックアップ"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span class="lb">バックアップ</span></button>
     <span class="sync" id="sync">この端末に保存</span>
   </claude-header>
   <div class="tools" id="tools">
@@ -1015,10 +1017,46 @@ $('saveimg').onclick=async()=>{
   const name=state.view==='note'?`note-${(noteOf(state.note)||{}).title}-${state.np}.png`:`calendar-${state.book==='done'?'done':'plan'}-${baseKey()}.png`;
   if(dl){try{await dl.save({filename:name,data:blob});toast('画像を保存しました');return}
     catch(err){if(err&&err.code==='declined')return;if(err&&err.code==='rate_limited'){toast('少し待ってからもう一度お試しください');return}}}
-  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return}
+  if(!window.claude){await saveFile(blob,name,'画像を保存しました');return}
   const img=$('imgprev');if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(blob);$('imgdlg').classList.add('on');
 };
 $('imgclose').onclick=()=>$('imgdlg').classList.remove('on');
+// claude.ai の外（GitHub Pages など）でファイルを保存: iPad/iPhone は共有シート（「画像を保存」「"ファイル"に保存」）、パソコンはダウンロード
+async function saveFile(blob,name,done){
+  try{const f=new File([blob],name,{type:blob.type});
+    if(navigator.maxTouchPoints>0&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast(done);return true}}
+  catch(err){if(err&&err.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return true}
+
+// ---------- バックアップ（書き出し・読み込み）: 別の場所のカレンダーへ移したり、念のため保存しておく ----------
+function backupBlob(){const data={};
+  for(const k of Object.keys(days))if(days[k].s.length)data[k]=enc(days[k]);
+  for(const k of Object.keys(hours))if(Object.keys(hours[k].d).length)data[k]=hours[k];
+  const prefs={pal:state.pal,pu:state.pu,words:state.words,notes:state.notes,events:state.events};
+  return new Blob([JSON.stringify({app:'calink',v:1,at:Date.now(),prefs,data})],{type:'application/json'})}
+async function exportBackup(){closeMenu();const blob=backupBlob(),d=new Date(),name=`calendar-backup-${keyOf(d)}.json`;
+  if(dl){try{await dl.save({filename:name,data:blob});toast('バックアップを書き出しました');return}catch(err){if(err&&err.code==='declined')return;if(err&&err.code==='rate_limited'){toast('少し待ってからもう一度お試しください');return}}}
+  await saveFile(blob,name,'バックアップを書き出しました')}
+function importBackup(o){
+  if(!o||o.app!=='calink'||typeof o.data!=='object')throw new Error('bad');let n=0;
+  for(const [k,v] of Object.entries(o.data)){if(!/^(x-)?(\d{4}-\d{2}-\d{2}|[mwy]-[\d-]+)$|^n-[a-z0-9]+-\d+$|^h-\d{4}-\d{2}$/.test(k)||!v)continue;
+    if(k.startsWith('h-')){const cur=hours[k];const d={...(cur?cur.d:{})};for(const [dd,h] of Object.entries(v.d||{}))if(!cur||(v.u||0)>cur.u||!(dd in d))d[dd]=+h||0;
+      hours[k]={k,u:Date.now(),d};saveLocal(k);pushRemote(k);n++;continue}
+    if(!days[k]||!days[k].s.length||(v.u||0)>days[k].u){days[k]=dec({...v,k});delete hist[k];saveLocal(k);pushRemote(k);n++}}
+  const p=o.prefs||{};
+  if(Array.isArray(p.pal)&&(+p.pu||0)>state.pu){const pal=p.pal.filter(c=>HEX.test(c));if(pal.length){state.pal=pal;if(!pal.includes(state.c))state.c=pal[0]}}
+  for(const n_ of cleanNotes(p.notes)){const m=noteOf(n_.id);if(!m)state.notes.push(n_);else m.pages=Math.max(m.pages,n_.pages)}
+  for(const e of cleanEvents(p.events))if(!state.events.some(x=>x.id===e.id||x.name===e.name&&x.date===e.date))state.events.push(e);
+  for(const w of cleanWords(p.words))if(!state.words.includes(w))state.words.push(w);
+  savePrefs(true);renderPal();renderStamps();renderCd();if(state.view==='note'&&!noteOf(state.note))go(mHash(state.ym[0],state.ym[1]));else render();
+  return n}
+$('moreb').onclick=()=>openMenu($('moreb'),`<h2>バックアップ</h2>
+  <p class="empty">書いた内容・勉強時間・ノート・カウントダウン・色をまとめて1つのファイルにします。別の場所で開いたカレンダーへ移したり、念のため保存しておけます。</p>
+  <div class="list" style="margin-top:10px"><button data-act="out">書き出す（ファイルに保存）</button><button data-act="in">読み込む（ファイルから戻す）</button></div>
+  <p class="empty" style="margin-top:10px">読み込んでも今の内容は消えません。同じページは新しい方が残ります。</p>`,b=>{
+    if(b.dataset.act==='out')exportBackup();
+    else if(b.dataset.act==='in'){closeMenu();const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+      i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{const n=importBackup(JSON.parse(await f.text()));toast(`読み込みました（${n}ページ）`)}catch(e){toast('このファイルは読み込めませんでした')}};i.click()}});
 
 // ---------- 画面の切り替え（#m-2026-12 / #w-2026-12-06 / #d-2026-12-10） ----------
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
@@ -1185,6 +1223,10 @@ new MutationObserver(retheme).observe(document.documentElement,{attributes:true,
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
 if(document.fonts)document.fonts.ready.then(()=>drawBg());
 
+// GitHub Pages などで開いたとき: ホーム画面のアイコンと、検索に出さない設定
+if(!window.claude&&location.protocol.startsWith('http')){
+  for(const [rel,href] of[['apple-touch-icon','icon-180.png'],['icon','icon-180.png'],['manifest','manifest.json']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)}
+  const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)}
 readColors();renderPal();renderStamps();renderCd();route();
 setInterval(()=>{renderCd()},60000);
 }
