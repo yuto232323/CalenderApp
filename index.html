@@ -41,7 +41,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.3;cursor:default}
 .app{height:100dvh;display:grid;grid-template-rows:auto auto 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 /* ホーム画面から開いたとき: 時計の部分まで台紙の色にし、iPad が時計の下にかけるぼかしに上の列がかからないよう少し下げる */
-@media (display-mode: standalone){.app{padding-top:calc(env(safe-area-inset-top) + 22px)}}
+/* ホーム画面のアプリ（GitHub Pages）のときだけ、時計の下に少しすき間をあける。Claude アプリの中では不要 */
+html.pwa .app{padding-top:calc(env(safe-area-inset-top) + 22px)}
 claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,10px) 0;flex-wrap:wrap}
 .title{font:700 clamp(20px,2.8vw,28px)/1.05 "Zen Maru Gothic",sans-serif;margin:0 2px;white-space:nowrap;letter-spacing:.02em}
 .title small{font-size:.58em;color:var(--sub);margin:0 .15em}
@@ -684,7 +685,7 @@ function render(){
   if(state.view==='note'){const n=noteOf(state.note);$('title').innerHTML=`${esc(n?n.title:'ノート')}<small>${state.np}/${n?n.pages:1}</small>`}
   else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
   if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
-  $('hint').textContent=HINTS[state.view]+'（版: 12/11-h'+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'・ホーム画面':'')+'）';
+  $('hint').textContent=HINTS[state.view]+'（版: 12/11-i'+(document.documentElement.classList.contains('pwa')?'・ホーム画面':'')+'）';
   closeText(true);clearSel();layout();updateTools();flipAnim();
 }
 
@@ -1332,6 +1333,7 @@ const phone=()=>matchMedia('(max-width:700px)').matches;
 function setHmenu(open){document.querySelector('.app').classList.toggle('hopen',open);$('hmenu').setAttribute('aria-expanded',open);$('hmenu').setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');setTimeout(layout,0)}
 $('hmenu').addEventListener('click',()=>setHmenu(!document.querySelector('.app').classList.contains('hopen')));
 for(const b of document.querySelectorAll('.hdr .seg button,.hdr .book button'))b.addEventListener('click',()=>{if(phone())setHmenu(false)});
+if(!window.claude&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone))document.documentElement.classList.add('pwa');
 readColors();renderPal();renderStamps();renderCd();route();
 setInterval(()=>{renderCd()},60000);
 }
