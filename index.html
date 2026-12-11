@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>手書きカレンダー</title>
 <meta name="claude:search" content="Apple Pencilで手書きできるカレンダー手帳です。月・週・日のページに直接書き込め、やることとやったことの2冊を切り替えられます。投げ縄で書いた文字を囲んで別の日へ動かしたり、ページを画像で保存したり、ピンチで拡大もできます。白い紙に丸い文字のシンプルでかわいいデジタルプランナー。">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,12 +105,13 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
 .pmode button[aria-pressed=true],.stamps button[aria-pressed=true]{background:var(--paper);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(150,90,100,.15)}
 .stamps button{min-width:38px;padding:0 9px;font-size:16px}
 .stamps button.wd{font-size:13px}
-#paste{display:none;padding:0 14px;font-size:14px;background:var(--soft);color:var(--accent);font-weight:700;margin-left:4px}
+#paste{display:none;margin-left:auto!important;padding:0 14px;font-size:14px;background:var(--soft);color:var(--accent);font-weight:700;margin-left:4px}
 #paste.on{display:block}
 /* カウントダウン・勉強時間 */
 .chip{display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--chip);font-size:14px;white-space:nowrap}
 .chip b{color:var(--accent)}
 .chip svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tline{position:absolute;z-index:2;border:0;outline:0;margin:0;padding:0 4px;background:var(--soft);border-radius:6px;font-family:"Zen Maru Gothic",sans-serif;font-weight:500;caret-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .study{position:absolute;display:none;align-items:center;gap:2px;background:var(--chip);border-radius:999px;padding:2px;font-size:14px;z-index:1}
 .study.on{display:flex}
 .study span{padding:0 6px;white-space:nowrap}
@@ -239,7 +240,6 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
     <button class="tool" id="clear" aria-label="このページを全部消す"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
     <div class="zoom" role="group" aria-label="拡大"><button id="zo" aria-label="縮小">−</button><button id="zr" aria-label="元の大きさに戻す">100%</button><button id="zi" aria-label="拡大">+</button></div>
     <button id="paste">貼り付け</button>
-    <button class="finger" id="finger" aria-pressed="false"><span class="tg"></span>指でも書く</button>
   </div>
   <div class="scrollpage" id="scroller">
     <div class="sheet" id="sheet">
@@ -305,11 +305,13 @@ const PAGES={year:YP,month:MP,week:WP,day:DP,note:NP};
 const LS='calink.v1.';
 const days={};
 // 図形補正した線は g:1（角をとがらせたまま描く）、スタンプは t:'x' で s:文字, z:大きさ
-const enc=day=>({k:day.k,u:day.u,s:day.s.map(st=>{const o={t:st.t,c:st.c,w:st.w,q:10,p:Array.from(st.p,(v,i)=>i%3===2?Math.round(v*100):Math.round(v*10)).join(',')};
+const cleanTx=o=>{const r={};if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(v&&typeof v.v==='string'&&v.v)r[String(k).slice(0,20)]={v:v.v.slice(0,200),c:String(v.c||'')};return r};
+const isEmpty=d=>!d||(!d.s.length&&!Object.keys(d.tx||{}).length);
+const enc=day=>({k:day.k,u:day.u,...(Object.keys(day.tx||{}).length?{tx:day.tx}:{}),s:day.s.map(st=>{const o={t:st.t,c:st.c,w:st.w,q:10,p:Array.from(st.p,(v,i)=>i%3===2?Math.round(v*100):Math.round(v*10)).join(',')};
   if(st.g)o.g=1;if(st.t==='x'){o.s=st.s;o.z=Math.round(st.z*10)/10}return o})});
-const dec=o=>({k:o.k,u:o.u||0,s:(o.s||[]).map(st=>{const a=st.p?st.p.split(',').map(Number):[];const f=new Float32Array(a.length);
+const dec=o=>({k:o.k,u:o.u||0,tx:cleanTx(o.tx),s:(o.s||[]).map(st=>{const a=st.p?st.p.split(',').map(Number):[];const f=new Float32Array(a.length);
   const q=+st.q||2;for(let i=0;i<a.length;i++)f[i]=i%3===2?a[i]/100:a[i]/q;const r={t:st.t==='h'||st.t==='x'?st.t:'p',c:String(st.c||'ink'),w:+st.w||0,p:f};if(st.g)r.g=1;if(r.t==='x'){r.s=String(st.s||'');r.z=+st.z||30}return r})});
-const getDay=k=>days[k]||(days[k]={k,u:0,s:[]});
+const getDay=k=>days[k]||(days[k]={k,u:0,s:[],tx:{}});
 // 勉強時間: 月ごとに h-2026-12 = {k,u,d:{日:時間}}（やること・やったこと共通）
 const hours={};
 try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith(LS)){const k=n.slice(LS.length);const o=JSON.parse(localStorage.getItem(n));
@@ -320,7 +322,7 @@ function sumHours(a,b){let t=0;for(let d=a;d<=b;d=addDays(d,1))t+=hoursOf(d);ret
 const fmtH=h=>(Math.round(h*10)/10).toString();
 const setSync=t=>{$('sync').textContent=t};
 function saveLocal(k){try{if(k.startsWith('h-')){const m=hours[k];if(!m||!Object.keys(m.d).length)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(m));return}
-  const d=days[k];if(!d||!d.s.length)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(enc(d)))}catch(e){setSync('この端末に保存できません')}}
+  const d=days[k];if(isEmpty(d))localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(enc(d)))}catch(e){setSync('この端末に保存できません')}}
 
 // 設定（色のパレットなど）
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -336,7 +338,7 @@ const cleanWords=a=>Array.isArray(a)?a.map(w=>String(w).slice(0,8)).filter(Boole
 try{const s=JSON.parse(localStorage.getItem('calink.prefs')||'{}');
   if(Array.isArray(s.pal))state.pal=s.pal.filter(c=>HEX.test(c));if(!state.pal.length)state.pal=DEFAULT_PAL.slice();
   state.c=HEX.test(s.c||'')?s.c:state.pal[0];state.t=['p','h','e','l'].includes(s.t)?s.t:'p';state.w=[0,1,2].includes(s.w)?s.w:1;
-  state.finger=!!s.finger;state.pu=+s.pu||0;state.book=s.book==='done'?'done':'plan';state.mini=!!s.mini;state.em=s.em==='stroke'?'stroke':'part';
+  state.finger=false;state.pu=+s.pu||0;state.book=s.book==='done'?'done':'plan';state.mini=!!s.mini;state.em=s.em==='stroke'?'stroke':'part';
   state.snap=s.snap!==false;if(typeof s.stamp==='string')state.stamp=s.stamp.slice(0,8);if(s.words)state.words=cleanWords(s.words);
   state.notes=cleanNotes(s.notes);state.events=cleanEvents(s.events);if(['p','h','e','l','s'].includes(s.t))state.t=s.t}catch(e){}
 function savePrefs(palChanged){
@@ -377,7 +379,7 @@ function pushRemote(k){
         if(k.startsWith('h-')){if(!hours[k]||(o.u||0)>hours[k].u){hours[k]={k,u:o.u||0,d:o.d||{}};saveLocal(k);changed=true}continue}
         if(!days[k]||(o.u||0)>days[k].u){if(sel&&k===curKey())clearSel();days[k]=dec({...o,k});saveLocal(k);changed=true}}
       if(first&&!snap.metadata?.fromCache){first=false;
-        for(const k of Object.keys(days))if(!seen.has(k)&&days[k].s.length)pushRemote(k);
+        for(const k of Object.keys(days))if(!seen.has(k)&&!isEmpty(days[k]))pushRemote(k);
         for(const k of Object.keys(hours))if(!seen.has(k))pushRemote(k);
         if(!prefSeen&&state.pu)col.doc('_prefs').set(prefDoc()).catch(()=>{});}
       if(!snap.metadata?.fromCache)setSync('同期済み');
@@ -447,7 +449,7 @@ const noteOf=id=>state.notes.find(n=>n.id===id);
 const baseKey=()=>state.view==='note'?'n-'+state.note+'-'+state.np:state.view==='year'?'y-'+state.ym[0]:state.view==='month'?'m-'+state.ym[0]+'-'+pad(state.ym[1]+1):state.view==='week'?'w-'+keyOf(weekStart(parseKey(state.key))):state.key;
 const curKey=()=>state.view==='note'?baseKey():bk(baseKey());
 const page=()=>PAGES[state.view];
-const hasDay=k=>{const d=days[bk(k)];return d&&d.s.length>0};
+const hasDay=k=>!isEmpty(days[bk(k)]);
 let scale=1,fast=false;const hist={},ZMAX=3;
 function monthStart(){const [y,m]=state.ym;const f=new Date(y,m,1);return new Date(y,m,1-f.getDay())}
 function layout(){
@@ -456,7 +458,7 @@ function layout(){
   const W=Math.round(fit*state.z[state.view]);scale=W/P.W;const H=Math.round(P.H*scale);
   sheet.style.width=W+'px';sheet.style.height=H+'px';sheetW=W;sheetH=H;
   const z=state.z[state.view];$('zr').textContent=Math.round(z*100)+'%';$('zo').disabled=z<=1;$('zi').disabled=z>=ZMAX;
-  place(true);placeStudy();
+  place(true);placeStudy();if(edit){const id=edit.id;const r=lineRect(id);if(r)Object.assign(tin.style,{left:(r.x-4)*scale+'px',top:r.y*scale+'px',width:(r.w+8)*scale+'px',height:r.h*scale+'px',fontSize:Math.max(16,r.fs*scale)+'px'})}
 }
 // 拡大してもぼやけないように、キャンバスはページ全体ではなく「いま見えている範囲＋少し」だけを覆い、
 // いつも端末の画面の解像度で描く。スクロールで範囲から外れそうになったら描き直す。
@@ -620,12 +622,52 @@ function drawNoteBg(ctx){
   else if(n.paper==='dot')dotGrid(ctx,x0,y0,x1+1,y1,40,1.8);
 }
 function drawInk(exclude){const P=page(),ctx=inkc.getContext('2d');ctx.clearRect(0,0,P.W,P.H);
-  const s=getDay(curKey()).s;drawAll(ctx,exclude?s.filter(x=>!exclude.includes(x)):s)}
+  const d=getDay(curKey()),s=d.s;drawTexts(ctx,d);drawAll(ctx,exclude?s.filter(x=>!exclude.includes(x)):s)}
+// ---------- キーボードで書く行（月のマスに4行、日のページに30分ごと） ----------
+const TL={month:{n:4,top:50,lh:37,fs:21},day:{fs:23}};
+function setTx(day,id,v){day.tx=day.tx||{};if(v&&v.v)day.tx[id]=v;else delete day.tx[id]}
+// 行の場所（ページの座標）: {x,y,w,h,fs}
+function lineRect(id){
+  if(state.view==='month'){const [dk,i]=id.split('.');const r=cellRect('month',parseKey(dk),monthStart());if(!r)return null;const T=TL.month;
+    return{x:r.x+10,y:r.y+T.top+(+i)*T.lh,w:r.w-16,h:T.lh,fs:T.fs}}
+  if(state.view==='day'){const i=+id,y=DP.H0+Math.floor(i/2)*DP.HOUR+(i%2)*(DP.HOUR/2);return{x:112,y:y+1,w:DP.W-160,h:DP.HOUR/2-2,fs:TL.day.fs}}
+  return null}
+function lineAt(x,y){
+  if(state.view==='month'){const k=dateAt(x,y);if(!k)return null;const r=cellRect('month',parseKey(k),monthStart()),T=TL.month;
+    const i=Math.max(0,Math.min(T.n-1,Math.floor((y-r.y-T.top)/T.lh)));return k+'.'+i}
+  if(state.view==='day'){if(y<DP.H0||y>=DP.H0+(DP.E-DP.S)*DP.HOUR||x<100)return null;return String(Math.floor((y-DP.H0)/(DP.HOUR/2)))}
+  return null}
+function drawTexts(ctx,d){
+  if(state.view!=='month'&&state.view!=='day')return;
+  ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
+  for(const [id,t] of Object.entries(d.tx||{})){if(edit&&edit.id===id)continue;const r=lineRect(id);if(!r)continue;
+    ctx.save();ctx.beginPath();ctx.rect(r.x-2,r.y,r.w+4,r.h);ctx.clip();ctx.font=F(r.fs,500);ctx.fillStyle=inkColor(t.c||'#3a3440');ctx.fillText(t.v,r.x,r.y+r.h/2+1);ctx.restore()}
+  ctx.restore()}
+let edit=null;const tin=document.createElement('input');tin.type='text';tin.className='tline';tin.setAttribute('enterkeyhint','next');tin.setAttribute('aria-label','文字を入力');
+function openText(id){
+  closeText(true);const r=lineRect(id);if(!r)return;const k=curKey(),day=getDay(k),t=(day.tx||{})[id];
+  edit={id,k,old:t?{...t}:null,at:Date.now()};
+  Object.assign(tin.style,{left:(r.x-4)*scale+'px',top:r.y*scale+'px',width:(r.w+8)*scale+'px',height:r.h*scale+'px',fontSize:Math.max(16,r.fs*scale)+'px',color:inkColor(t?t.c:state.c)});
+  tin.value=t?t.v:'';sheet.appendChild(tin);drawInk();tin.focus({preventScroll:true});
+  try{tin.setSelectionRange(tin.value.length,tin.value.length)}catch(_){}}
+function closeText(save){
+  if(!edit)return;const e=edit;edit=null;const v=tin.value.trim();tin.remove();
+  if(save&&curKey()===e.k){const day=getDay(e.k),nw=v?{v,c:e.old?e.old.c:state.c}:null;
+    if((e.old?e.old.v:'')!==v){setTx(day,e.id,nw);pushH(e.k,{text:{id:e.id,old:e.old,nw}});persist(e.k);if(state.view==='month')drawBg()}}
+  drawInk();updateTools()}
+function nextLine(id){if(state.view==='month'){const [dk,i]=id.split('.');return +i<TL.month.n-1?dk+'.'+(+i+1):null}const i=+id+1;return i<(DP.E-DP.S)*2?String(i):null}
+tin.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Enter'){e.preventDefault();const id=edit&&edit.id;closeText(true);const n=id&&nextLine(id);if(n)openText(n)}
+  else if(e.key==='Escape'){e.preventDefault();closeText(true)}});
+inkc.addEventListener('click',()=>{if(edit&&document.activeElement!==tin)tin.focus({preventScroll:true})});  // iPad でキーボードが出なかったときの予備
+tin.addEventListener('blur',()=>setTimeout(()=>{if(edit&&document.activeElement!==tin)closeText(true)},0));
+// 入力欄を開いてすぐもう一度タップしたら、その日のページへ（2回タップ）
+tin.addEventListener('pointerdown',e=>{if(edit&&state.view==='month'&&Date.now()-edit.at<450){e.preventDefault();const dk=edit.id.split('.')[0];closeText(true);go('d-'+dk)}});
 
 const HINTS={year:'Apple Pencil で1年の予定を書けます。指で月をタップすると、その月のページが開きます。指で左右にスワイプすると前後の年へ。',
-  month:'Apple Pencil でマス目とメモ欄に直接書けます。指で日付をタップすると、その日のページが開きます。',
+  month:'Apple Pencil でマス目とメモ欄に直接書けます。指でマスを1回タップするとキーボードで文字を入力、2回タップでその日のページが開きます。',
   week:'Apple Pencil で書けます。指で日の枠をタップすると、その日のページが開きます。',
-  day:'Apple Pencil で書けます。右上で勉強時間を記録できます。指でなぞるとページが動き、2本指で拡大できます。',
+  day:'Apple Pencil で書けます。指で時間の行をタップすると、キーボードで文字を入力できます。右上で勉強時間を記録できます。',
   note:'日付と関係なく自由に書けるノートです。上の「ノート」ボタンから、ノートの切り替え・新規作成・名前の変更ができます。'};
 function render(){
   let y,m;document.body.classList.toggle('notebook',state.view==='note');
@@ -633,12 +675,12 @@ function render(){
   else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
   if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
   $('hint').textContent=HINTS[state.view]+'（版: 12/11-b'+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'・ホーム画面':'')+'）';
-  clearSel();layout();updateTools();flipAnim();
+  closeText(true);clearSel();layout();updateTools();flipAnim();
 }
 
 // ---------- 手書き入力 ----------
 // 手のひら対策: ペンが触れている間と離れた直後は、指や手のひらのタッチを無視する
-let cur=null,erasing=null,tap=null,liveReq=0,sel=null,drag=null,penDown=false,lastPen=0,lock=null,pinch=null;
+let lastTap=null;let cur=null,erasing=null,tap=null,liveReq=0,sel=null,drag=null,penDown=false,lastPen=0,lock=null,pinch=null;
 const palmTime=()=>(penDown&&Date.now()-penAt<20000)||Date.now()-lastPen<300;
 let penAt=0;
 function toPage(e){const r=sheet.getBoundingClientRect();return[(e.clientX-r.left)/scale,(e.clientY-r.top)/scale,e.pressure||0.5]}
@@ -647,12 +689,12 @@ function addPoint(e,final){
   const [x,y,pr]=toPage(e);const a=cur.pts,n=a.length;
   if(cur.lasso){if(!n||Math.hypot(x-a[n-3],y-a[n-2])>2)a.push(x,y,pr);return}
   if(cur.g)return;                                                  // 図形に補正したあとは点を足さない
-  if(n&&!final&&Math.hypot(x-a[n-3],y-a[n-2])<0.35/scale)return;   // 画面上で約0.35pxより近い点は省く
+  if(n&&!final&&Math.hypot(x-a[n-3],y-a[n-2])<1.1/scale)return;   // 画面上で約1pxより近い点（ゆっくり書いたときの細かいふるえ）は省く
   a.push(x,y,pr);
 }
 // 細かいガタつきをならす（両端は動かさない）
 function smooth(a){const n=a.length/3;if(n<3)return new Float32Array(a);let p=new Float32Array(a);
-  for(let pass=0;pass<2;pass++){const q=new Float32Array(p);for(let i=1;i<n-1;i++){q[i*3]=(p[i*3-3]+2*p[i*3]+p[i*3+3])/4;q[i*3+1]=(p[i*3-2]+2*p[i*3+1]+p[i*3+4])/4}p=q}return p}
+  for(let pass=0;pass<3;pass++){const q=new Float32Array(p);for(let i=1;i<n-1;i++){q[i*3]=(p[i*3-3]+2*p[i*3]+p[i*3+3])/4;q[i*3+1]=(p[i*3-2]+2*p[i*3+1]+p[i*3+4])/4}p=q}return p}
 function drawLive(){
   liveReq=0;const P=page(),ctx=livec.getContext('2d');ctx.clearRect(0,0,P.W,P.H);
   if(!cur)return drawSel();
@@ -850,7 +892,7 @@ $('selmove').onclick=()=>{if(!sel)return;const o=moveOptions(),datey=state.view=
     if(!b.dataset.mv||!sel)return;if(b.dataset.mv==='date'){const v=$('mvdate').value;if(!v)return;doMove('date',v)}else doMove(b.dataset.mv)})};
 
 inkc.addEventListener('pointerdown',e=>{
-  closePop();
+  closePop();if(edit&&e.pointerType!=='touch')closeText(true);
   if(e.pointerType==='pen'){penDown=true;penAt=Date.now();tap=null;lock={t:scroller.scrollTop,l:scroller.scrollLeft};if(cur&&cur.touch){cur=null;drawLive()}}
   if(pinch)return;
   const touch=e.pointerType==='touch';
@@ -884,7 +926,11 @@ inkc.addEventListener('pointermove',e=>{
 function endStroke(e){
   if(e.pointerType==='pen'){penDown=false;lastPen=Date.now();lock=null}
   if(tap&&e.pointerId===tap.id){const ok=e.type==='pointerup'&&Date.now()-tap.t<450&&!palmTime();tap=null;
-    if(ok){const [x,y]=toPage(e);const h=tapTarget(x,y);if(h)go(h)}return}
+    if(ok){const [x,y]=toPage(e);
+      if(state.view==='month'||state.view==='day'){const id=lineAt(x,y);
+        if(state.view==='month'&&lastTap&&Date.now()-lastTap.t<450&&dateAt(x,y)===lastTap.k){lastTap=null;closeText(true);go('d-'+dateAt(x,y));return}
+        lastTap={t:Date.now(),k:dateAt(x,y)};if(id){openText(id);return}if(edit){closeText(true);return}}
+      const h=tapTarget(x,y);if(h)go(h)}return}
   const k=curKey(),h=H(k);
   if(drag&&drag.resize&&e.pointerId===drag.id){const s_=drag.s;drag=null;
     if(Math.abs(s_-1)>0.01&&e.type==='pointerup'){const b=sel.box;scaleStrokes(sel.strokes,b.x0,b.y0,s_);sel.box=boxOf(sel.strokes);pushH(k,{scale:sel.strokes,ax:b.x0,ay:b.y0,s:s_});persist(k)}
@@ -921,24 +967,24 @@ scroller.addEventListener('scroll',()=>{if(penDown&&lock){if(scroller.scrollTop!
   if(!placeReq)placeReq=requestAnimationFrame(()=>{placeReq=0;place(false)})});
 
 function undo(){const k=curKey(),h=hist[k];if(!h||!h.u.length)return;clearSel();const a=h.u.pop();const day=getDay(k);
-  if(a.add)day.s=day.s.filter(s=>s!==a.add);else if(a.erase)day.s=day.s.concat(a.erase);else if(a.clear)day.s=a.clear.concat(day.s);else if(a.move)moveStrokes(a.move,-a.dx,-a.dy);else if(a.before)day.s=a.before.slice();
+  if(a.add)day.s=day.s.filter(s=>s!==a.add);else if(a.erase)day.s=day.s.concat(a.erase);else if(a.clear){day.s=a.clear.concat(day.s);day.tx={...(a.tx||{}),...day.tx}}else if(a.text){setTx(day,a.text.id,a.text.old)}else if(a.move)moveStrokes(a.move,-a.dx,-a.dy);else if(a.before)day.s=a.before.slice();
   else if(a.addMany)day.s=day.s.filter(s=>!a.addMany.includes(s));else if(a.scale)scaleStrokes(a.scale,a.ax,a.ay,1/a.s);else if(a.recolor)a.recolor.forEach((s,i)=>s.c=a.old[i]);
   else if(a.send){day.s=day.s.concat(a.send);const t=getDay(a.target);t.s=t.s.filter(s=>!a.added.includes(s));persist(a.target)}
   h.r.push(a);drawInk();persist(k);updateTools()}
 function redo(){const k=curKey(),h=hist[k];if(!h||!h.r.length)return;clearSel();const a=h.r.pop();const day=getDay(k);
-  if(a.add)day.s.push(a.add);else if(a.erase)day.s=day.s.filter(s=>!a.erase.includes(s));else if(a.clear)day.s=[];else if(a.move)moveStrokes(a.move,a.dx,a.dy);else if(a.after)day.s=a.after.slice();
+  if(a.add)day.s.push(a.add);else if(a.erase)day.s=day.s.filter(s=>!a.erase.includes(s));else if(a.clear){day.s=[];day.tx={}}else if(a.text){setTx(day,a.text.id,a.text.nw)}else if(a.move)moveStrokes(a.move,a.dx,a.dy);else if(a.after)day.s=a.after.slice();
   else if(a.addMany)day.s=day.s.concat(a.addMany);else if(a.scale)scaleStrokes(a.scale,a.ax,a.ay,a.s);else if(a.recolor)a.recolor.forEach(s=>s.c=a.c);
   else if(a.send){day.s=day.s.filter(s=>!a.send.includes(s));const t=getDay(a.target);t.s=t.s.concat(a.added);persist(a.target)}
   h.u.push(a);drawInk();persist(k);updateTools()}
 $('undo').onclick=undo;$('redo').onclick=redo;
-$('clear').onclick=()=>{if(!getDay(curKey()).s.length)return;
+$('clear').onclick=()=>{if(isEmpty(getDay(curKey())))return;
   let what;if(state.view==='year')what=`${state.ym[0]}年のページ`;else if(state.view==='month')what=`${state.ym[1]+1}月のページ`;else if(state.view==='week'){const s=weekStart(parseKey(state.key));what=`${s.getMonth()+1}月${s.getDate()}日からの週のページ`}
   else if(state.view==='note'){const n=noteOf(state.note);what=`ノート「${n.title}」の${state.np}ページ目`}
   else{const d=parseKey(state.key);what=`${d.getMonth()+1}月${d.getDate()}日のページ`}
   dlgCb=null;$('dlgmsg').textContent=state.view==='note'?`${what}の書き込みをすべて消しますか？（取り消しで戻せます）`:`「${bookLabel()}」の${what}の書き込みをすべて消しますか？（取り消しで戻せます）`;$('dlg').classList.add('on');$('dlgno').focus()};
 $('dlgno').onclick=()=>{$('dlg').classList.remove('on');dlgCb=null};
 let dlgCb=null;function confirmDlg(msg,cb){$('dlgmsg').textContent=msg;dlgCb=cb;$('dlg').classList.add('on');$('dlgno').focus()}
-$('dlgyes').onclick=()=>{if(dlgCb){const f=dlgCb;dlgCb=null;$('dlg').classList.remove('on');f();return}const k=curKey(),day=getDay(k),h=hist[k]||(hist[k]={u:[],r:[]});clearSel();h.u.push({clear:day.s});h.r=[];day.s=[];
+$('dlgyes').onclick=()=>{if(dlgCb){const f=dlgCb;dlgCb=null;$('dlg').classList.remove('on');f();return}const k=curKey(),day=getDay(k),h=hist[k]||(hist[k]={u:[],r:[]});clearSel();closeText(false);h.u.push({clear:day.s,tx:day.tx||{}});h.r=[];day.s=[];day.tx={};
   $('dlg').classList.remove('on');drawInk();persist(k);updateTools()};
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea')){if(e.key==='Enter'&&e.target.closest('#menu')){const b=e.target.closest('.row2,.form')?.querySelector('.ok');if(b)b.click()}return}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
@@ -962,8 +1008,8 @@ function updateTools(){
   for(const b of document.querySelectorAll('.sw'))b.setAttribute('aria-pressed',state.pal[+b.dataset.i]===state.c&&colorTool);
   for(const b of document.querySelectorAll('.tool[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===state.t);
   for(const b of document.querySelectorAll('.sz'))b.setAttribute('aria-pressed',+b.dataset.w===state.w);
-  const h=hist[curKey()];$('undo').disabled=!h||!h.u.length;$('redo').disabled=!h||!h.r.length;$('clear').disabled=!getDay(curKey()).s.length;
-  $('finger').setAttribute('aria-pressed',state.finger);sheet.classList.toggle('fingerdraw',state.finger);
+  const h=hist[curKey()];$('undo').disabled=!h||!h.u.length;$('redo').disabled=!h||!h.r.length;$('clear').disabled=isEmpty(getDay(curKey()));
+
 }
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('sw')){const i=+b.dataset.i;
@@ -974,7 +1020,6 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.id==='stadd'){openWords(b);return}
   else if(b.dataset.em)state.em=b.dataset.em;
   else if(b.dataset.t){state.t=b.dataset.t;clearSel()}else if(b.dataset.w)state.w=+b.dataset.w;
-  else if(b.id==='finger')state.finger=!state.finger;
   else if(b.id==='fold'){state.mini=!state.mini;closePop();setTimeout(layout,0)}
   else if(b.id==='addc'){const next=PRESETS.find(c=>!state.pal.includes(c))||'#888888';state.pal.push(next);state.c=next;if(state.t!=='h')state.t='p';clearSel();
     savePrefs(true);renderPal();const sws=document.querySelectorAll('.sw');const last=sws[sws.length-1];last.scrollIntoView({inline:'nearest',block:'nearest'});openPop(state.pal.length-1,last);return}
@@ -1019,7 +1064,7 @@ let toastT=0;function toast(t,act){const el=$('toast');el.textContent=t;
 $('saveimg').onclick=async()=>{
   clearSel();const P=page(),S=state.view==='day'?2:1.6;
   const c=document.createElement('canvas');c.width=Math.round(P.W*S);c.height=Math.round(P.H*S);const ctx=c.getContext('2d');
-  ctx.scale(S,S);ctx.fillStyle=css.paper;ctx.fillRect(0,0,P.W,P.H);exporting=true;drawBgTo(ctx);exporting=false;drawAll(ctx,getDay(curKey()).s);
+  ctx.scale(S,S);ctx.fillStyle=css.paper;ctx.fillRect(0,0,P.W,P.H);exporting=true;drawBgTo(ctx);exporting=false;closeText(true);drawTexts(ctx,getDay(curKey()));drawAll(ctx,getDay(curKey()).s);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('画像を作れませんでした');return}
   const name=state.view==='note'?`note-${(noteOf(state.note)||{}).title}-${state.np}.png`:`calendar-${state.book==='done'?'done':'plan'}-${baseKey()}.png`;
   if(dl){try{await dl.save({filename:name,data:blob});toast('画像を保存しました');return}
@@ -1037,7 +1082,7 @@ async function saveFile(blob,name,done){
 
 // ---------- バックアップ（書き出し・読み込み）: 別の場所のカレンダーへ移したり、念のため保存しておく ----------
 function backupBlob(){const data={};
-  for(const k of Object.keys(days))if(days[k].s.length)data[k]=enc(days[k]);
+  for(const k of Object.keys(days))if(!isEmpty(days[k]))data[k]=enc(days[k]);
   for(const k of Object.keys(hours))if(Object.keys(hours[k].d).length)data[k]=hours[k];
   const prefs={pal:state.pal,pu:state.pu,words:state.words,notes:state.notes,events:state.events};
   return new Blob([JSON.stringify({app:'calink',v:1,at:Date.now(),prefs,data})],{type:'application/json'})}
@@ -1049,7 +1094,7 @@ function importBackup(o){
   for(const [k,v] of Object.entries(o.data)){if(!/^(x-)?(\d{4}-\d{2}-\d{2}|[mwy]-[\d-]+)$|^n-[a-z0-9]+-\d+$|^h-\d{4}-\d{2}$/.test(k)||!v)continue;
     if(k.startsWith('h-')){const cur=hours[k];const d={...(cur?cur.d:{})};for(const [dd,h] of Object.entries(v.d||{}))if(!cur||(v.u||0)>cur.u||!(dd in d))d[dd]=+h||0;
       hours[k]={k,u:Date.now(),d};saveLocal(k);pushRemote(k);n++;continue}
-    if(!days[k]||!days[k].s.length||(v.u||0)>days[k].u){days[k]=dec({...v,k});delete hist[k];saveLocal(k);pushRemote(k);n++}}
+    if(isEmpty(days[k])||(v.u||0)>days[k].u){days[k]=dec({...v,k});delete hist[k];saveLocal(k);pushRemote(k);n++}}
   const p=o.prefs||{};
   if(Array.isArray(p.pal)&&(+p.pu||0)>state.pu){const pal=p.pal.filter(c=>HEX.test(c));if(pal.length){state.pal=pal;if(!pal.includes(state.c))state.c=pal[0]}}
   for(const n_ of cleanNotes(p.notes)){const m=noteOf(n_.id);if(!m)state.notes.push(n_);else m.pages=Math.max(m.pages,n_.pages)}
@@ -1125,7 +1170,7 @@ function openNotes(){
     else if(d.nsave){const n=noteOf(d.nsave);n.title=$('nttitle').value.trim().slice(0,40)||n.title;const pb=menu.querySelector('[data-paper][aria-pressed=true]');if(pb)n.paper=pb.dataset.paper;
       noteEdit=null;savePrefs(true);if(state.view==='note'&&state.note===n.id)render()}
     else if(d.ndel){const n=noteOf(d.ndel);closeMenu();confirmDlg(`ノート「${n.title}」と、その中の${n.pages}ページの書き込みをすべて消しますか？（元に戻せません）`,()=>{
-        for(let i=1;i<=Math.max(n.pages,60);i++){const k='n-'+n.id+'-'+i;if(days[k]&&days[k].s.length){days[k].s=[];persist(k)}}
+        for(let i=1;i<=Math.max(n.pages,60);i++){const k='n-'+n.id+'-'+i;if(!isEmpty(days[k])){days[k].s=[];days[k].tx={};persist(k)}}
         state.notes=state.notes.filter(x=>x!==n);noteEdit=null;savePrefs(true);if(state.view==='note'&&state.note===n.id){const t=new Date();go(mHash(t.getFullYear(),t.getMonth()))}});return}
     else if(d.create){const t=$('ntnew').value.trim().slice(0,40)||'ノート'+(state.notes.length+1);const pb=menu.querySelector('[data-np][aria-pressed=true]');
       const n={id:Math.random().toString(36).slice(2,9).replace(/[^a-z0-9]/g,'a').padEnd(7,'a'),title:t,paper:pb?pb.dataset.np:'grid',pages:1};
@@ -1198,6 +1243,8 @@ function zoomTo(z,cx,cy){
 }
 $('zi').onclick=()=>zoomTo(state.z[state.view]*1.25);$('zo').onclick=()=>zoomTo(state.z[state.view]/1.25);$('zr').onclick=()=>zoomTo(1);
 let pinchReq=0;
+scroller.addEventListener('touchstart',e=>{if(e.target.closest('button,input'))return;for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}},{passive:false});
+document.addEventListener('touchmove',e=>{for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}},{passive:false});
 const fingers=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
 scroller.addEventListener('touchstart',e=>{const f=fingers(e);
   if(f.length===2&&!palmTime()&&f.length===e.touches.length){
