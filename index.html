@@ -461,12 +461,13 @@ const baseKey=()=>state.view==='note'?'n-'+state.note+'-'+state.np:state.view===
 const curKey=()=>state.view==='note'?baseKey():bk(baseKey());
 const page=()=>PAGES[state.view];
 const hasDay=k=>!isEmpty(days[bk(k)]);
-let scale=1,fast=false;const hist={},ZMAX=3;
+let scale=1,fast=false,LB=1;  // LB: スマホなどページがとても小さく表示されるとき、日付や文字を大きくする倍率
+const hist={},ZMAX=3;
 function monthStart(){const [y,m]=state.ym;const f=new Date(y,m,1);return new Date(y,m,1-f.getDay())}
 function layout(){
   const P=page();const avail=scroller.clientWidth-parseFloat(getComputedStyle(scroller).paddingLeft)*2;
   const fit=Math.max(300,Math.min(avail,state.view==='day'||state.view==='note'?900:1500));
-  const W=Math.round(fit*state.z[state.view]);scale=W/P.W;const H=Math.round(P.H*scale);
+  LB=Math.min(1.8,Math.max(1,0.42/(fit/P.W)));const W=Math.round(fit*state.z[state.view]);scale=W/P.W;const H=Math.round(P.H*scale);
   sheet.style.width=W+'px';sheet.style.height=H+'px';sheetW=W;sheetH=H;
   const z=state.z[state.view];$('zr').textContent=Math.round(z*100)+'%';$('zo').disabled=z<=1;$('zi').disabled=z>=ZMAX;
   place(true);placeStudy();if(edit){const id=edit.id;const r=lineRect(id);if(r)Object.assign(tin.style,{left:(r.x-4)*scale+'px',top:r.y*scale+'px',width:(r.w+8)*scale+'px',height:r.h*scale+'px',fontSize:Math.max(16,r.fs*scale)+'px'})}
@@ -512,14 +513,14 @@ function drawMonthBg(ctx){
   ctx.beginPath();ctx.moveTo(MP.W/2-mw/2,122);ctx.lineTo(MP.W/2+mw/2,122);ctx.stroke();
   ctx.fillStyle=css.out;ctx.fillRect(0,MP.MEMO,MP.W,MP.WK);
   ctx.strokeStyle=css.rule2;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,MP.MEMO);ctx.lineTo(MP.W,MP.MEMO);ctx.stroke();
-  ctx.font=F(22,700);
+  ctx.font=F(22*LB,700);
   for(let i=0;i<7;i++){ctx.fillStyle=i===0?css.sun:i===6?css.sat:css.sub;ctx.fillText(WD[i],cw*i+cw/2,MP.MEMO+MP.WK/2+1)}
   ctx.textAlign='left';
   for(let i=0;i<42;i++){
     const d=addDays(start,i);const x=(i%7)*cw,yy=MP.TOP+Math.floor(i/7)*MP.ROW;
     const out=d.getMonth()!==m;
     if(out){ctx.fillStyle=css.out;ctx.fillRect(x,yy,cw,MP.ROW)}
-    ctx.globalAlpha=out?.4:1;dayLabel(ctx,d,x+12,yy+22,21,keyOf(d)===tk,'',x+cw-(hoursOf(d)?44:6));hoursTag(ctx,hoursOf(d),x+cw-10,yy+23,15);ctx.globalAlpha=1;
+    ctx.globalAlpha=out?.4:1;dayLabel(ctx,d,x+12,yy+12+11*LB,21*LB,keyOf(d)===tk,'',x+cw-(hoursOf(d)?44*LB:6));hoursTag(ctx,hoursOf(d),x+cw-10,yy+13+10*LB,15*LB);ctx.globalAlpha=1;
   }
   ctx.strokeStyle=css.rule;ctx.lineWidth=1.5;ctx.beginPath();
   for(let r=0;r<=6;r++){ctx.moveTo(0,MP.TOP+r*MP.ROW);ctx.lineTo(MP.W,MP.TOP+r*MP.ROW)}
@@ -537,7 +538,7 @@ function dayLabel(ctx,d,x,y,size,isToday,extra,maxX){
   else ctx.fillStyle=dw===0||hol?css.sun:dw===6?css.sat:css.ink;
   ctx.fillText(label,x,y);let tx=x+tw+(isToday?size*0.6:10);
   if(extra){ctx.font=F(size*0.7,500);ctx.fillStyle=dw===0||hol?css.sun:dw===6?css.sat:css.sub;ctx.fillText(extra,tx,y+1);tx+=ctx.measureText(extra).width+10}
-  if(hasDay(keyOf(d))){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(tx+4,y,4.5,0,7);ctx.fill();tx+=16}
+  if(hasDay(keyOf(d))){ctx.fillStyle=css.accent;ctx.beginPath();ctx.arc(tx+4*LB,y,4.5*LB,0,7);ctx.fill();tx+=16*LB}
   ctx.save();if(maxX){ctx.beginPath();ctx.rect(x-size,y-size,maxX-x+size,size*2);ctx.clip()}
   if(hol){ctx.font=F(Math.max(14,size*0.62),500);ctx.fillStyle=css.sun;ctx.fillText(hol,tx,y+1);tx+=ctx.measureText(hol).width+8}
   const ev=evOn(keyOf(d));if(ev){ctx.font=F(Math.max(14,size*0.62),700);const w=ctx.measureText(ev).width+16;ctx.fillStyle=css.soft;ctx.beginPath();
@@ -588,7 +589,7 @@ function drawWeekBg(ctx){
     const x=(i%4)*WP.CW,y=WP.HEAD+Math.floor(i/4)*WP.ROWH;
     ctx.fillStyle=css.out;ctx.fillRect(x,y,WP.CW,58);
     if(i<7){const d=addDays(s,i);const first=d.getDate()===1||i===0;
-      dayLabel(ctx,d,x+18,y+30,26,keyOf(d)===tk,(first?(d.getMonth()+1)+'月 ':'')+WD[d.getDay()]+'曜日',x+WP.CW-(hoursOf(d)?54:8));hoursTag(ctx,hoursOf(d),x+WP.CW-14,y+31,18);
+      dayLabel(ctx,d,x+18,y+30,Math.min(26*LB,40),keyOf(d)===tk,(first?(d.getMonth()+1)+'月 ':'')+WD[d.getDay()]+'曜日',x+WP.CW-(hoursOf(d)?54*LB:8));hoursTag(ctx,hoursOf(d),x+WP.CW-14,y+31,18*LB);
       ctx.fillStyle=css.dot;for(let ly=y+108;ly<y+WP.ROWH-20;ly+=50)for(let lx=x+18;lx<x+WP.CW-14;lx+=13){ctx.beginPath();ctx.arc(lx,ly,1.2,0,7);ctx.fill()}}
     else{ctx.font=F(22,700);ctx.fillStyle=css.accent;ctx.textBaseline='middle';ctx.fillText('メモ',x+18,y+30);
       const wh=sumHours(s,e);if(wh){ctx.textAlign='right';ctx.font=F(17,700);ctx.fillStyle=css.sub;ctx.fillText('勉強 合計 '+fmtH(wh)+'h',x+WP.CW-14,y+31);ctx.textAlign='left'}dotGrid(ctx,x+24,y+90,x+WP.CW-10,y+WP.ROWH-10,30,1.5)}
@@ -640,8 +641,8 @@ function setTx(day,id,v){day.tx=day.tx||{};if(v&&v.v)day.tx[id]=v;else delete da
 // 行の場所（ページの座標）: {x,y,w,h,fs}
 function lineRect(id){
   if(state.view==='month'){const [dk,i]=id.split('.');const r=cellRect('month',parseKey(dk),monthStart());if(!r)return null;const T=TL.month;
-    return{x:r.x+10,y:r.y+T.top+(+i)*T.lh,w:r.w-16,h:T.lh,fs:T.fs}}
-  if(state.view==='day'){const i=+id,y=DP.H0+Math.floor(i/2)*DP.HOUR+(i%2)*(DP.HOUR/2);return{x:112,y:y+1,w:DP.W-160,h:DP.HOUR/2-2,fs:TL.day.fs}}
+    return{x:r.x+10,y:r.y+T.top+(+i)*T.lh,w:r.w-16,h:T.lh,fs:Math.min(T.fs*LB,T.lh*0.9)}}
+  if(state.view==='day'){const i=+id,y=DP.H0+Math.floor(i/2)*DP.HOUR+(i%2)*(DP.HOUR/2);return{x:112,y:y+1,w:DP.W-160,h:DP.HOUR/2-2,fs:Math.min(TL.day.fs*LB,(DP.HOUR/2-2)*0.88)}}
   return null}
 function lineAt(x,y){
   if(state.view==='month'){const k=dateAt(x,y);if(!k)return null;const r=cellRect('month',parseKey(k),monthStart()),T=TL.month;
@@ -685,7 +686,7 @@ function render(){
   if(state.view==='note'){const n=noteOf(state.note);$('title').innerHTML=`${esc(n?n.title:'ノート')}<small>${state.np}/${n?n.pages:1}</small>`}
   else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
   if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
-  $('hint').textContent=HINTS[state.view]+'（版: 12/11-i'+(document.documentElement.classList.contains('pwa')?'・ホーム画面':'')+'）';
+  $('hint').textContent=HINTS[state.view]+'（版: 12/11-j'+(document.documentElement.classList.contains('pwa')?'・ホーム画面':'')+'）';
   closeText(true);clearSel();layout();updateTools();flipAnim();
 }
 
