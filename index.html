@@ -1263,8 +1263,10 @@ function zoomTo(z,cx,cy){
 }
 $('zi').onclick=()=>zoomTo(state.z[state.view]*1.25);$('zo').onclick=()=>zoomTo(state.z[state.view]/1.25);$('zr').onclick=()=>zoomTo(1);
 let pinchReq=0;
-scroller.addEventListener('touchstart',e=>{if(e.target.closest('button,input'))return;for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}},{passive:false});
-document.addEventListener('touchmove',e=>{for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}},{passive:false});
+scroller.addEventListener('touchstart',e=>{if(e.target.closest('button,input,select,label,.selbar,.study'))return;for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}},{passive:false});
+// ボタン・道具の列・メニューの上ではそのまま（止めるとボタンのタップまで消えてしまう）
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('button,input,select,label,.tools,.hdr,.menu,.pop,.dlg,.selbar,.study'))return;
+  for(const t of e.touches)if(t.touchType==='stylus'){e.preventDefault();return}},{passive:false});
 const fingers=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
 scroller.addEventListener('touchstart',e=>{const f=fingers(e);
   if(f.length===2&&!palmTime()&&f.length===e.touches.length){
