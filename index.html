@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="カレンダー">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
-<link rel="icon" type="image/png" href="icon-192.png?v=3">
-<link rel="manifest" href="manifest.json?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="pencil-icon-180.png">
+<link rel="icon" type="image/png" href="pencil-icon-192.png">
+<link rel="manifest" href="manifest.json?v=4">
 <meta name="theme-color" content="#fbf5f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17161b" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -677,7 +677,7 @@ function render(){
   if(state.view==='note'){const n=noteOf(state.note);$('title').innerHTML=`${esc(n?n.title:'ノート')}<small>${state.np}/${n?n.pages:1}</small>`}
   else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
   if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
-  $('hint').textContent=HINTS[state.view]+'（版: 12/11-f'+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'・ホーム画面':'')+'）';
+  $('hint').textContent=HINTS[state.view]+'（版: 12/11-g'+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'・ホーム画面':'')+'）';
   closeText(true);clearSel();layout();updateTools();flipAnim();
 }
 
