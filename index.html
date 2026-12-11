@@ -193,6 +193,12 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
 .tact{min-height:32px;padding:0 12px;background:var(--accent);color:#fff;font-size:13px;font-weight:700}
 @media(max-width:1180px){.save span,.sync,.chip .lb{display:none}}
 @media(max-width:600px){.title{font-size:18px}.seg button,.book button{padding:0 10px}}
+/* スマホ: 上の列は「‹ 年月 › 今日 ☰」だけにして、ほかは ☰ で開く */
+#hmenu{display:none}
+@media(max-width:700px){
+  #hmenu{display:grid;margin-left:auto}
+  .app:not(.hopen) .hdr>.book,.app:not(.hopen) .hdr>.seg,.app:not(.hopen) .hdr>.chip:not(#hmenu),.app:not(.hopen) .hdr>.save,.app:not(.hopen) .hdr>.sync{display:none}
+  .app.hopen #hmenu{background:var(--soft);color:var(--accent)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -203,6 +209,7 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
     <h1 class="title" id="title"></h1>
     <button class="nav" id="next" aria-label="次へ">›</button>
     <button class="btn" id="today">今日</button>
+    <button class="chip" id="hmenu" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="book" role="group" aria-label="カレンダーの種類">
       <button id="bp" aria-pressed="true">やること</button>
       <button id="bd" aria-pressed="false">やったこと</button>
@@ -677,7 +684,7 @@ function render(){
   if(state.view==='note'){const n=noteOf(state.note);$('title').innerHTML=`${esc(n?n.title:'ノート')}<small>${state.np}/${n?n.pages:1}</small>`}
   else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
   if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
-  $('hint').textContent=HINTS[state.view]+'（版: 12/11-g'+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'・ホーム画面':'')+'）';
+  $('hint').textContent=HINTS[state.view]+'（版: 12/11-h'+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'・ホーム画面':'')+'）';
   closeText(true);clearSel();layout();updateTools();flipAnim();
 }
 
@@ -1320,6 +1327,11 @@ if(document.fonts)document.fonts.ready.then(()=>drawBg());
 // GitHub Pages などで開いたとき: ホーム画面のアイコンと、検索に出さない設定
 if(!window.claude&&location.protocol.startsWith('http')){
   const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)}
+// スマホのメニュー（☰）: 開く・閉じる。ページの種類などを選んだら自動で閉じる
+const phone=()=>matchMedia('(max-width:700px)').matches;
+function setHmenu(open){document.querySelector('.app').classList.toggle('hopen',open);$('hmenu').setAttribute('aria-expanded',open);$('hmenu').setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');setTimeout(layout,0)}
+$('hmenu').addEventListener('click',()=>setHmenu(!document.querySelector('.app').classList.contains('hopen')));
+for(const b of document.querySelectorAll('.hdr .seg button,.hdr .book button'))b.addEventListener('click',()=>{if(phone())setHmenu(false)});
 readColors();renderPal();renderStamps();renderCd();route();
 setInterval(()=>{renderCd()},60000);
 }
