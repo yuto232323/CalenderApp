@@ -693,6 +693,17 @@ function addPoint(e,final){
   a.push(x,y,pr);
 }
 // 細かいガタつきをならす（両端は動かさない）
+// 書き始め・書き終わりの小さな「はね」（ペンが触れた瞬間・離れる瞬間のぶれ）を切り落とす
+function dehook(a){const n=a.length/3;if(n<6)return a;const lim=5/scale,far=8/scale;
+  const P=i=>[a[i*3],a[i*3+1]];
+  const cut=(idx,dir)=>{ // 端から内側へ 5px 以内で（字の「はね」は残すよう短めに）、いちばん急に曲がっている点を探す
+    let best=idx,bc=1,i=idx,d=0;
+    while(i+dir>=0&&i+dir<n){const [x0,y0]=P(i),[x1,y1]=P(i+dir);d+=Math.hypot(x1-x0,y1-y0);i+=dir;if(d>lim)break;
+      let j=i,d2=0;while(j+dir>=0&&j+dir<n&&d2<far){const [p0,q0]=P(j),[p1,q1]=P(j+dir);d2+=Math.hypot(p1-p0,q1-q0);j+=dir}if(d2<far*0.6)break;
+      const [ex,ey]=P(idx),[mx,my]=P(i),[fx,fy]=P(j);const v1x=ex-mx,v1y=ey-my,v2x=mx-fx,v2y=my-fy,L1=Math.hypot(v1x,v1y);if(L1<1.5/scale)continue;
+      const c=(v1x*v2x+v1y*v2y)/(L1*Math.hypot(v2x,v2y)||1);if(c<bc){bc=c;best=i}}
+    return bc<0.5?best:idx};  // 60°より大きく曲がっていたら、はねとみなして切る
+  const s0=cut(0,1),e0=cut(n-1,-1);if(e0-s0<2)return a;return a.slice(s0*3,(e0+1)*3)}
 // なめらかにする: ①線にそって点を等しい間かくに並べ直し（速く書いて点がまばらでも、ゆっくり書いて点が密でも同じに）
 // ②ガウスぼかしのようにならして、手のふるえと角ばりを取る（両端は動かさない）
 function smooth(a){let n=a.length/3;if(n<3)return new Float32Array(a);
@@ -714,7 +725,7 @@ function smooth(a){let n=a.length/3;if(n<3)return new Float32Array(a);
   let p=new Float32Array(r);n=p.length/3;if(n<3)return p;
   const K=[1,4,6,4,1];
   for(let pass=0;pass<SM[1];pass++){const q=new Float32Array(p);
-    for(let i=1;i<n-1;i++){const w=Math.min(2,i,n-1-i);let sx=0,sy=0,sw=0;for(let j=-w;j<=w;j++){const k=K[j+2];sx+=p[(i+j)*3]*k;sy+=p[(i+j)*3+1]*k;sw+=k}q[i*3]=sx/sw;q[i*3+1]=sy/sw}p=q}
+    for(let i=0;i<n;i++){let sx=0,sy=0,sw=0;for(let j=Math.max(-2,-i);j<=Math.min(2,n-1-i);j++){const k=K[j+2]*(j===0&&(i===0||i===n-1)?2:1);sx+=p[(i+j)*3]*k;sy+=p[(i+j)*3+1]*k;sw+=k}q[i*3]=sx/sw;q[i*3+1]=sy/sw}p=q}
   return p}
 function drawLive(){
   liveReq=0;const P=page(),ctx=livec.getContext('2d');ctx.clearRect(0,0,P.W,P.H);
@@ -941,7 +952,7 @@ inkc.addEventListener('pointermove',e=>{
   if(erasing){for(const ev of evs(e))eraseAt(ev);return}
   if(!cur||e.pointerId!==cur.id)return;
   if(cur.stamp){const [x,y]=toPage(e);cur.stamp.p[0]=x;cur.stamp.p[1]=y;if(!liveReq)liveReq=requestAnimationFrame(drawLive);return}
-  for(const ev of evs(e))addPoint(ev);holdCheck(e);
+  for(const ev of evs(e)){if(ev.pointerType==='pen'&&!(ev.buttons&1)&&!ev.pressure)continue;addPoint(ev)}holdCheck(e);
   if(!liveReq)liveReq=requestAnimationFrame(drawLive);
 });
 function endStroke(e){
@@ -967,7 +978,8 @@ function endStroke(e){
   if(e.type==='pointercancel'&&cur.touch){cur=null;drawLive();return}
   let st;
   if(cur.stamp)st=cur.stamp;
-  else{if(e.type==='pointerup')addPoint(e,true);st={t:cur.t,c:cur.c,w:cur.w,p:cur.g?new Float32Array(cur.pts):smooth(cur.pts)};if(cur.g)st.g=1}
+  else{if(e.type==='pointerup'&&!cur.g){const [x,y]=toPage(e),a=cur.pts,n=a.length;if(!n||Math.hypot(x-a[n-3],y-a[n-2])<6/scale)addPoint(e,true)}
+    if(!cur.g)cur.pts=dehook(cur.pts);st={t:cur.t,c:cur.c,w:cur.w,p:cur.g?new Float32Array(cur.pts):smooth(cur.pts)};if(cur.g)st.g=1}
   cur=null;
   getDay(k).s.push(st);h.u.push({add:st});h.r=[];
   drawStroke(inkc.getContext('2d'),st);if(st.t==='h')drawInk();
