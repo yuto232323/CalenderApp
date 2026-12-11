@@ -199,7 +199,8 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
 @media(max-width:700px){
   #hmenu{display:grid;margin-left:auto}
   .app:not(.hopen) .hdr>.book,.app:not(.hopen) .hdr>.seg,.app:not(.hopen) .hdr>.chip:not(#hmenu),.app:not(.hopen) .hdr>.save,.app:not(.hopen) .hdr>.sync{display:none}
-  .app.hopen #hmenu{background:var(--soft);color:var(--accent)}}
+  .app.hopen #hmenu{background:var(--soft);color:var(--accent)}
+  .hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -319,9 +320,9 @@ const days={};
 const cleanTx=o=>{const r={};if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(v&&typeof v.v==='string'&&v.v)r[String(k).slice(0,20)]={v:v.v.slice(0,200),c:String(v.c||'')};return r};
 const isEmpty=d=>!d||(!d.s.length&&!Object.keys(d.tx||{}).length);
 const enc=day=>({k:day.k,u:day.u,...(Object.keys(day.tx||{}).length?{tx:day.tx}:{}),s:day.s.map(st=>{const o={t:st.t,c:st.c,w:st.w,q:10,p:Array.from(st.p,(v,i)=>i%3===2?Math.round(v*100):Math.round(v*10)).join(',')};
-  if(st.g)o.g=1;if(st.t==='x'){o.s=st.s;o.z=Math.round(st.z*10)/10}return o})});
+  if(st.g)o.g=1;if(st.ay!=null&&st.p.length&&Math.abs(st.ay-st.p[1])>0.05)o.a=Math.round(st.ay*10)/10;if(st.t==='x'){o.s=st.s;o.z=Math.round(st.z*10)/10}return o})});
 const dec=o=>({k:o.k,u:o.u||0,tx:cleanTx(o.tx),s:(o.s||[]).map(st=>{const a=st.p?st.p.split(',').map(Number):[];const f=new Float32Array(a.length);
-  const q=+st.q||2;for(let i=0;i<a.length;i++)f[i]=i%3===2?a[i]/100:a[i]/q;const r={t:st.t==='h'||st.t==='x'?st.t:'p',c:String(st.c||'ink'),w:+st.w||0,p:f};if(st.g)r.g=1;if(r.t==='x'){r.s=String(st.s||'');r.z=+st.z||30}return r})});
+  const q=+st.q||2;for(let i=0;i<a.length;i++)f[i]=i%3===2?a[i]/100:a[i]/q;const r={t:st.t==='h'||st.t==='x'?st.t:'p',c:String(st.c||'ink'),w:+st.w||0,p:f};if(st.g)r.g=1;if(Number.isFinite(+st.a)&&st.a!=null)r.ay=+st.a;if(r.t==='x'){r.s=String(st.s||'');r.z=+st.z||30}return r})});
 const getDay=k=>days[k]||(days[k]={k,u:0,s:[],tx:{}});
 // 勉強時間: 月ごとに h-2026-12 = {k,u,d:{日:時間}}（やること・やったこと共通）
 const hours={};
@@ -450,7 +451,7 @@ function drawStroke(ctx,st){
   for(let i=1;i<n-1;i++)ctx.quadraticCurveTo(p[i*3],p[i*3+1],(p[i*3]+p[i*3+3])/2,(p[i*3+1]+p[i*3+4])/2);
   ctx.lineTo(p[(n-1)*3],p[(n-1)*3+1]);ctx.stroke();ctx.restore();
 }
-function drawAll(ctx,list){for(const st of list)if(st.t==='h')drawStroke(ctx,st);for(const st of list)if(st.t!=='h')drawStroke(ctx,st)}
+function drawAll(ctx,list){const one=st=>{const d=dyOf(st);if(!d)return drawStroke(ctx,st);ctx.save();ctx.translate(0,d);drawStroke(ctx,st);ctx.restore()};for(const st of list)if(st.t==='h')one(st);for(const st of list)if(st.t!=='h')one(st)}
 
 // ---------- 今のページ ----------
 const sheet=$('sheet'),bgc=$('bgc'),inkc=$('inkc'),livec=$('livec'),scroller=$('scroller');
@@ -459,14 +460,29 @@ const bk=k=>state.book==='done'?'x-'+k:k;
 const noteOf=id=>state.notes.find(n=>n.id===id);
 const baseKey=()=>state.view==='note'?'n-'+state.note+'-'+state.np:state.view==='year'?'y-'+state.ym[0]:state.view==='month'?'m-'+state.ym[0]+'-'+pad(state.ym[1]+1):state.view==='week'?'w-'+keyOf(weekStart(parseKey(state.key))):state.key;
 const curKey=()=>state.view==='note'?baseKey():bk(baseKey());
-const page=()=>PAGES[state.view];
+// スマホの月ページ: マス目だけ縦に伸ばす（MK倍）。手書きの線は形を変えず、マスの中の場所だけ同じ割合の位置へずらして描く。
+// 保存する座標は iPad と同じ（伸ばす前）。線の「基準の高さ」ay（なければ書き始めの点）で、どのマスのどの高さかを決める。
+let MK=1;
+const stretched=()=>state.view==='month'&&MK>1;
+const page=()=>stretched()?{...MP,H:MP.TOP+6*MP.ROW*MK}:PAGES[state.view];
+const anchorY=st=>st.ay!=null?st.ay:st.p[1];
+function shiftAt(ys){if(!stretched()||ys<MP.TOP)return 0;const r=Math.max(0,Math.min(5,Math.floor((ys-MP.TOP)/MP.ROW)));const o=ys-MP.TOP-r*MP.ROW;return r*MP.ROW*(MK-1)+o*(MK-1)}
+const dyOf=st=>st&&st.p&&st.p.length?shiftAt(anchorY(st)):0;
+// 画面（伸ばしたマス）の高さ → 保存する高さ
+function toStoreY(yd){if(!stretched()||yd<MP.TOP)return yd;const RD=MP.ROW*MK,r=Math.max(0,Math.min(5,Math.floor((yd-MP.TOP)/RD)));return MP.TOP+r*MP.ROW+(yd-MP.TOP-r*RD)/MK}
+// 書き終えた線を保存用の座標にする（形はそのまま、上下に平行移動）
+function strokeToStore(st,yd){if(!stretched())return;const ys=toStoreY(yd),d=yd-ys;for(let i=1;i<st.p.length;i+=3)st.p[i]-=d;st.ay=ys}
+// 線の今の画面上の範囲（伸ばしたマスに合わせてずらしたもの）
+function dboxOf(list){const b=boxOf(list);if(!stretched()||!list.length)return b;let y0=1e9,y1=-1e9;for(const st of list){const bb=boxOf([st]),d=dyOf(st);y0=Math.min(y0,bb.y0+d);y1=Math.max(y1,bb.y1+d)}return{x0:b.x0,x1:b.x1,y0,y1}}
 const hasDay=k=>!isEmpty(days[bk(k)]);
 let scale=1,fast=false,LB=1;  // LB: スマホなどページがとても小さく表示されるとき、日付や文字を大きくする倍率
 const hist={},ZMAX=3;
 function monthStart(){const [y,m]=state.ym;const f=new Date(y,m,1);return new Date(y,m,1-f.getDay())}
 function layout(){
-  const P=page();const avail=scroller.clientWidth-parseFloat(getComputedStyle(scroller).paddingLeft)*2;
+  const ps=getComputedStyle(scroller),avail=scroller.clientWidth-parseFloat(ps.paddingLeft)*2;
   const fit=Math.max(300,Math.min(avail,state.view==='day'||state.view==='note'?900:1500));
+  MK=1;if(state.view==='month'&&avail<700){const ah=scroller.clientHeight-parseFloat(ps.paddingTop)-parseFloat(ps.paddingBottom)-6;MK=Math.min(2.5,Math.max(1,((ah/(fit/MP.W))-MP.TOP)/6/MP.ROW))}
+  const P=page();
   LB=Math.min(1.8,Math.max(1,0.42/(fit/P.W)));const W=Math.round(fit*state.z[state.view]);scale=W/P.W;const H=Math.round(P.H*scale);
   sheet.style.width=W+'px';sheet.style.height=H+'px';sheetW=W;sheetH=H;
   const z=state.z[state.view];$('zr').textContent=Math.round(z*100)+'%';$('zo').disabled=z<=1;$('zi').disabled=z>=ZMAX;
@@ -517,14 +533,14 @@ function drawMonthBg(ctx){
   for(let i=0;i<7;i++){ctx.fillStyle=i===0?css.sun:i===6?css.sat:css.sub;ctx.fillText(WD[i],cw*i+cw/2,MP.MEMO+MP.WK/2+1)}
   ctx.textAlign='left';
   for(let i=0;i<42;i++){
-    const d=addDays(start,i);const x=(i%7)*cw,yy=MP.TOP+Math.floor(i/7)*MP.ROW;
+    const d=addDays(start,i);const x=(i%7)*cw,yy=MP.TOP+Math.floor(i/7)*MP.ROW*MK;
     const out=d.getMonth()!==m;
-    if(out){ctx.fillStyle=css.out;ctx.fillRect(x,yy,cw,MP.ROW)}
+    if(out){ctx.fillStyle=css.out;ctx.fillRect(x,yy,cw,MP.ROW*MK)}
     ctx.globalAlpha=out?.4:1;dayLabel(ctx,d,x+12,yy+12+11*LB,21*LB,keyOf(d)===tk,'',x+cw-(hoursOf(d)?44*LB:6));hoursTag(ctx,hoursOf(d),x+cw-10,yy+13+10*LB,15*LB);ctx.globalAlpha=1;
   }
   ctx.strokeStyle=css.rule;ctx.lineWidth=1.5;ctx.beginPath();
-  for(let r=0;r<=6;r++){ctx.moveTo(0,MP.TOP+r*MP.ROW);ctx.lineTo(MP.W,MP.TOP+r*MP.ROW)}
-  for(let c=1;c<7;c++){ctx.moveTo(c*cw,MP.MEMO);ctx.lineTo(c*cw,MP.H)}
+  for(let r=0;r<=6;r++){ctx.moveTo(0,MP.TOP+r*MP.ROW*MK);ctx.lineTo(MP.W,MP.TOP+r*MP.ROW*MK)}
+  for(let c=1;c<7;c++){ctx.moveTo(c*cw,MP.MEMO);ctx.lineTo(c*cw,MP.TOP+6*MP.ROW*MK)}
   ctx.stroke();
 }
 // カウントダウンの予定
@@ -640,13 +656,13 @@ const TL={month:{n:4,top:50,lh:37,fs:21},day:{fs:23}};
 function setTx(day,id,v){day.tx=day.tx||{};if(v&&v.v)day.tx[id]=v;else delete day.tx[id]}
 // 行の場所（ページの座標）: {x,y,w,h,fs}
 function lineRect(id){
-  if(state.view==='month'){const [dk,i]=id.split('.');const r=cellRect('month',parseKey(dk),monthStart());if(!r)return null;const T=TL.month;
-    return{x:r.x+10,y:r.y+T.top+(+i)*T.lh,w:r.w-16,h:T.lh,fs:Math.min(T.fs*LB,T.lh*0.9)}}
+  if(state.view==='month'){const [dk,i]=id.split('.');const r=cellRect('month',parseKey(dk),monthStart(),true);if(!r)return null;const T=TL.month,lh=T.lh*Math.min(MK,1.5);
+    return{x:r.x+10,y:r.y+T.top+(+i)*lh,w:r.w-16,h:lh,fs:Math.min(T.fs*LB,lh*0.9)}}
   if(state.view==='day'){const i=+id,y=DP.H0+Math.floor(i/2)*DP.HOUR+(i%2)*(DP.HOUR/2);return{x:112,y:y+1,w:DP.W-160,h:DP.HOUR/2-2,fs:Math.min(TL.day.fs*LB,(DP.HOUR/2-2)*0.88)}}
   return null}
 function lineAt(x,y){
-  if(state.view==='month'){const k=dateAt(x,y);if(!k)return null;const r=cellRect('month',parseKey(k),monthStart()),T=TL.month;
-    const i=Math.max(0,Math.min(T.n-1,Math.floor((y-r.y-T.top)/T.lh)));return k+'.'+i}
+  if(state.view==='month'){const k=dateAt(x,y);if(!k)return null;const r=cellRect('month',parseKey(k),monthStart(),true),T=TL.month,lh=T.lh*Math.min(MK,1.5);
+    const i=Math.max(0,Math.min(T.n-1,Math.floor((y-r.y-T.top)/lh)));return k+'.'+i}
   if(state.view==='day'){if(y<DP.H0||y>=DP.H0+(DP.E-DP.S)*DP.HOUR||x<100)return null;return String(Math.floor((y-DP.H0)/(DP.HOUR/2)))}
   return null}
 function drawTexts(ctx,d){
@@ -686,7 +702,7 @@ function render(){
   if(state.view==='note'){const n=noteOf(state.note);$('title').innerHTML=`${esc(n?n.title:'ノート')}<small>${state.np}/${n?n.pages:1}</small>`}
   else if(state.view==='year'||state.view==='month')[y,m]=state.ym;else{const d=state.view==='week'?weekStart(parseKey(state.key)):parseKey(state.key);y=d.getFullYear();m=d.getMonth()}
   if(state.view!=='note')$('title').innerHTML=state.view==='year'?`${y}<small>年</small>`:`${y}<small>年</small>${m+1}<small>月</small>`;
-  $('hint').textContent=HINTS[state.view]+'（版: 12/11-j'+(document.documentElement.classList.contains('pwa')?'・ホーム画面':'')+'）';
+  $('hint').textContent=HINTS[state.view]+'（版: 12/11-k'+(document.documentElement.classList.contains('pwa')?'・ホーム画面':'')+'）';
   closeText(true);clearSel();layout();updateTools();flipAnim();
 }
 
@@ -779,19 +795,19 @@ function recognize(a,lineOnly){
 // 消しゴムで消すたびに描き直すと重くなるので、1コマに1回だけ描き直す
 let inkReq=0;function inkSoon(){if(!inkReq)inkReq=requestAnimationFrame(()=>{inkReq=0;drawInk()})}
 function eraseAt(e){
-  const [x,y]=toPage(e);const day=getDay(curKey());
+  const [x,y_]=toPage(e);const day=getDay(curKey());
   if(erasing.part){ // なぞった所だけ消す: 線を消しゴムの円の外側の部分に分ける
     const r=[5,10,20][state.w];const out=[];let changed=false;
-    for(const st of day.s){if(st.t==='x'){if(hitStamp(st,x,y,r)){changed=true}else out.push(st);continue}
+    for(const st of day.s){const y=y_-dyOf(st);if(st.t==='x'){if(hitStamp(st,x,y,r)){changed=true}else out.push(st);continue}
       const lim=st.t==='h'?r+HL_W[st.w]/3:r,L=lim*lim,p=st.p;let any=false;
       for(let i=0;i<p.length;i+=3){const dx=p[i]-x,dy=p[i+1]-y;if(dx*dx+dy*dy<L){any=true;break}}
       if(!any){out.push(st);continue}
-      changed=true;let run=[];const flush=()=>{if(run.length>=6){const o={t:st.t,c:st.c,w:st.w,p:new Float32Array(run)};if(st.g)o.g=1;out.push(o)}run=[]};
+      changed=true;let run=[];const flush=()=>{if(run.length>=6){const o={t:st.t,c:st.c,w:st.w,p:new Float32Array(run),ay:anchorY(st)};if(st.g)o.g=1;out.push(o)}run=[]};
       for(let i=0;i<p.length;i+=3){const dx=p[i]-x,dy=p[i+1]-y;if(dx*dx+dy*dy<L)flush();else run.push(p[i],p[i+1],p[i+2])}
       flush()}
     if(changed){day.s=out;erasing.changed=true;inkSoon()}
     return}const r=8+PEN_W[state.w]*2.5;const keep=[];let hit=false;
-  for(const st of day.s){if(st.t==='x'){if(hitStamp(st,x,y,r)){erasing.push(st);hit=true}else keep.push(st);continue}
+  for(const st of day.s){const y=y_-dyOf(st);if(st.t==='x'){if(hitStamp(st,x,y,r)){erasing.push(st);hit=true}else keep.push(st);continue}
     let on=false;const lim=st.t==='h'?r+HL_W[st.w]/2:r;
     for(let i=0;i<st.p.length;i+=3){const dx=st.p[i]-x,dy=st.p[i+1]-y;if(dx>-lim&&dx<lim&&dy>-lim&&dy<lim&&dx*dx+dy*dy<lim*lim){on=true;break}}
     if(on){erasing.push(st);hit=true}else keep.push(st)}
@@ -805,7 +821,7 @@ function tapTarget(x,y){
   if(state.view==='day')return null;const k=dateAt(x,y);return k?'d-'+k:null;
 }
 function dateAt(x,y){
-  if(state.view==='month'){if(y<MP.TOP)return null;const c=Math.floor(x/(MP.W/7)),r=Math.floor((y-MP.TOP)/MP.ROW);if(c<0||c>6||r<0||r>5)return null;return keyOf(addDays(monthStart(),r*7+c))}
+  if(state.view==='month'){if(y<MP.TOP)return null;const c=Math.floor(x/(MP.W/7)),r=Math.floor((y-MP.TOP)/(MP.ROW*MK));if(c<0||c>6||r<0||r>5)return null;return keyOf(addDays(monthStart(),r*7+c))}
   if(state.view==='day')return state.key;
   if(state.view==='week'){if(y<WP.HEAD)return null;const c=Math.floor(x/WP.CW),r=Math.floor((y-WP.HEAD)/WP.ROWH);const i=r*4+c;if(c<0||c>3||r<0||r>1||i===7)return null;return keyOf(addDays(weekStart(parseKey(state.key)),i))}
   return null;
@@ -821,15 +837,15 @@ function boxOf(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const st of list){
 function finishLasso(){
   const a=cur.pts;cur=null;const poly=[];for(let i=0;i<a.length;i+=3)poly.push(a[i],a[i+1]);
   const picked=[];if(poly.length>=6)for(const st of getDay(curKey()).s){let inside=0;const n=st.p.length/3;
-    for(let i=0;i<st.p.length;i+=3)if(inPoly(st.p[i],st.p[i+1],poly))inside++;if(n&&inside/n>=0.5)picked.push(st)}
+    const sd=dyOf(st);for(let i=0;i<st.p.length;i+=3)if(inPoly(st.p[i],st.p[i+1]+sd,poly))inside++;if(n&&inside/n>=0.5)picked.push(st)}
   if(picked.length){sel={strokes:picked,box:boxOf(picked)};drawSel()}else clearSel();
 }
-function onHandle(e){if(!sel)return false;const [x,y]=toPage(e);return Math.hypot(x-sel.box.x1,y-sel.box.y1)<26/scale}
-function inSel(e){if(!sel)return false;if(onHandle(e))return true;const [x,y]=toPage(e),b=sel.box,m=14;return x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m}
+function onHandle(e){if(!sel)return false;const [x,y]=toPage(e),b=dboxOf(sel.strokes);return Math.hypot(x-b.x1,y-b.y1)<26/scale}
+function inSel(e){if(!sel)return false;if(onHandle(e))return true;const [x,y]=toPage(e),b=dboxOf(sel.strokes),m=14;return x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m}
 function drawSel(){
   const P=page(),ctx=livec.getContext('2d');ctx.clearRect(0,0,P.W,P.H);const bar=$('selbar');
   if(!sel){bar.classList.remove('on');return}
-  const dx=drag?drag.dx:0,dy=drag?drag.dy:0,b=sel.box;
+  const dx=drag?drag.dx:0,dy=drag?drag.dy:0,b=dboxOf(sel.strokes);
   const k=drag&&drag.resize?drag.s:1,bw=(b.x1-b.x0)*k,bh=(b.y1-b.y0)*k;
   if(drag){ctx.save();if(drag.resize){ctx.translate(b.x0,b.y0);ctx.scale(k,k);ctx.translate(-b.x0,-b.y0)}else ctx.translate(dx,dy);drawAll(ctx,sel.strokes);ctx.restore()}
   ctx.save();ctx.fillStyle=css.soft;ctx.globalAlpha=.25;ctx.fillRect(b.x0+dx,b.y0+dy,bw,bh);ctx.globalAlpha=1;
@@ -843,8 +859,8 @@ function drawSel(){
   bar.style.left=left+'px';bar.style.top=(top<6?b.y1*scale+8:top)+'px';
 }
 function clearSel(){sel=null;drag=null;drawSel()}
-function moveStrokes(list,dx,dy){for(const st of list)for(let i=0;i<st.p.length;i+=3){st.p[i]+=dx;st.p[i+1]+=dy}}
-function scaleStrokes(list,ax,ay,k){for(const st of list){for(let i=0;i<st.p.length;i+=3){st.p[i]=ax+(st.p[i]-ax)*k;st.p[i+1]=ay+(st.p[i+1]-ay)*k}if(st.t==='x')st.z*=k}}
+function moveStrokes(list,dx,dy){for(const st of list){for(let i=0;i<st.p.length;i+=3){st.p[i]+=dx;st.p[i+1]+=dy}if(st.ay!=null)st.ay+=dy}}
+function scaleStrokes(list,ax,ay,k){for(const st of list){for(let i=0;i<st.p.length;i+=3){st.p[i]=ax+(st.p[i]-ax)*k;st.p[i+1]=ay+(st.p[i+1]-ay)*k}if(st.ay!=null)st.ay=ay+(st.ay-ay)*k;if(st.t==='x')st.z*=k}}
 const clone=st=>({...st,p:new Float32Array(st.p)});
 const H=k=>hist[k]||(hist[k]={u:[],r:[]});
 function pushH(k,a){const h=H(k);h.u.push(a);h.r=[]}
@@ -880,17 +896,17 @@ $('paste').onclick=()=>{if(!clip)return;const k=curKey(),P=page(),list=clip.stro
   const nb=boxOf(list);moveStrokes(list,Math.min(0,P.W-10-nb.x1)+Math.max(0,10-nb.x0),Math.min(0,P.H-10-nb.y1)+Math.max(0,10-nb.y0));
   getDay(k).s=getDay(k).s.concat(list);pushH(k,{addMany:list});state.t='l';savePrefs(false);
   sel={strokes:list,box:boxOf(list)};drawInk();drawSel();persist(k);updateTools();
-  const r=sheet.getBoundingClientRect(),sr=scroller.getBoundingClientRect(),by=sel.box.y0*scale+r.top;if(by<sr.top||by>sr.bottom)scroller.scrollTop+=by-sr.top-80};
+  const r=sheet.getBoundingClientRect(),sr=scroller.getBoundingClientRect(),by=dboxOf(sel.strokes).y0*scale+r.top;if(by<sr.top||by>sr.bottom)scroller.scrollTop+=by-sr.top-80};
 
 // --- 別のページへ移す（延期） ---
 // 月・週のマス（日付の枠）の場所
-function cellRect(view,d,pageStart){ // pageStart: 月なら monthStart、週なら週の日曜
+function cellRect(view,d,pageStart,disp){ // pageStart: 月なら monthStart、週なら週の日曜
   const i=Math.round((d-pageStart)/864e5);
-  if(view==='month'){if(i<0||i>41)return null;const cw=MP.W/7;return{x:(i%7)*cw,y:MP.TOP+Math.floor(i/7)*MP.ROW,w:cw,h:MP.ROW,top:44}}
+  if(view==='month'){if(i<0||i>41)return null;const cw=MP.W/7,R=disp?MP.ROW*MK:MP.ROW;return{x:(i%7)*cw,y:MP.TOP+Math.floor(i/7)*R,w:cw,h:R,top:44}}
   if(i<0||i>6)return null;return{x:(i%4)*WP.CW,y:WP.HEAD+Math.floor(i/4)*WP.ROWH,w:WP.CW,h:WP.ROWH,top:62}}
 const msOf=d=>{const f=new Date(d.getFullYear(),d.getMonth(),1);return addDays(f,-f.getDay())};
 // 選択の中心がある日付
-function selDate(){if(!sel)return null;if(state.view==='day')return parseKey(state.key);const b=sel.box,k=dateAt((b.x0+b.x1)/2,(b.y0+b.y1)/2);return k?parseKey(k):null}
+function selDate(){if(!sel)return null;if(state.view==='day')return parseKey(state.key);const b=dboxOf(sel.strokes),k=dateAt((b.x0+b.x1)/2,(b.y0+b.y1)/2);return k?parseKey(k):null}
 const BK=k=>bk(k);
 const DAYAREA={x:110,y:DP.H0+8,w:DP.W-160,h:DP.HOUR*4};
 function sendTo(target,label,how){ // how(list): 選んだものの複製を、移す先の座標に直す
@@ -948,7 +964,7 @@ inkc.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
   e.preventDefault();try{inkc.setPointerCapture(e.pointerId)}catch(_){}
   if(state.t==='l'||(sel&&inSel(e))){
-    if(sel&&onHandle(e)){drag={resize:true,s:1,id:e.pointerId,w:sel.box.x1-sel.box.x0,h:sel.box.y1-sel.box.y0};drawInk(sel.strokes);drawSel();return}
+    if(sel&&onHandle(e)){const db=dboxOf(sel.strokes);drag={resize:true,s:1,id:e.pointerId,w:db.x1-db.x0,h:db.y1-db.y0};drawInk(sel.strokes);drawSel();return}
     if(sel&&inSel(e)){const [x,y]=toPage(e);drag={x0:x,y0:y,dx:0,dy:0,id:e.pointerId};drawInk(sel.strokes);drawSel();return}
     clearSel();cur={lasso:true,pts:[],id:e.pointerId,touch};addPoint(e);return}
   if(state.t==='e'){erasing=state.em==='part'?{part:true,before:getDay(curKey()).s.slice(),changed:false}:[];eraseAt(e);return}
@@ -958,7 +974,7 @@ inkc.addEventListener('pointerdown',e=>{
 });
 inkc.addEventListener('pointermove',e=>{
   if(tap&&e.pointerId===tap.id&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;
-  if(drag&&drag.resize&&e.pointerId===drag.id){const [x,y]=toPage(e),b=sel.box;
+  if(drag&&drag.resize&&e.pointerId===drag.id){const [x,y]=toPage(e),b=dboxOf(sel.strokes);
     drag.s=Math.max(0.2,Math.min(6,((x-b.x0)*drag.w+(y-b.y0)*drag.h)/(drag.w*drag.w+drag.h*drag.h)));if(!liveReq)liveReq=requestAnimationFrame(()=>{liveReq=0;drawSel()});return}
   if(drag&&e.pointerId===drag.id){const [x,y]=toPage(e);drag.dx=x-drag.x0;drag.dy=y-drag.y0;if(!liveReq)liveReq=requestAnimationFrame(()=>{liveReq=0;drawSel()});return}
   if(erasing){for(const ev of evs(e))eraseAt(ev);return}
@@ -981,8 +997,8 @@ function endStroke(e){
   if(drag&&drag.resize&&e.pointerId===drag.id){const s_=drag.s;drag=null;
     if(Math.abs(s_-1)>0.01&&e.type==='pointerup'){const b=sel.box;scaleStrokes(sel.strokes,b.x0,b.y0,s_);sel.box=boxOf(sel.strokes);pushH(k,{scale:sel.strokes,ax:b.x0,ay:b.y0,s:s_});persist(k)}
     drawInk();drawSel();updateTools();return}
-  if(drag&&e.pointerId===drag.id){const {dx,dy}=drag;drag=null;
-    if(Math.abs(dx)+Math.abs(dy)>0.5&&e.type==='pointerup'){moveStrokes(sel.strokes,dx,dy);sel.box=boxOf(sel.strokes);h.u.push({move:sel.strokes,dx,dy});h.r=[];persist(k)}
+  if(drag&&e.pointerId===drag.id){let {dx,dy}=drag;drag=null;
+    if(Math.abs(dx)+Math.abs(dy)>0.5&&e.type==='pointerup'){if(stretched())dy/=MK;moveStrokes(sel.strokes,dx,dy);sel.box=boxOf(sel.strokes);h.u.push({move:sel.strokes,dx,dy});h.r=[];persist(k)}
     drawInk();drawSel();updateTools();return}
   if(erasing){if(erasing.part){if(erasing.changed){h.u.push({before:erasing.before,after:getDay(k).s.slice()});h.r=[];persist(k)}}
     else if(erasing.length){h.u.push({erase:erasing});h.r=[];persist(k)}erasing=null;updateTools();return}
@@ -994,9 +1010,10 @@ function endStroke(e){
   if(cur.stamp)st=cur.stamp;
   else{if(e.type==='pointerup'&&!cur.g){const [x,y]=toPage(e),a=cur.pts,n=a.length;if(!n||Math.hypot(x-a[n-3],y-a[n-2])<6/scale)addPoint(e,true)}
     if(!cur.g)cur.pts=dehook(cur.pts);st={t:cur.t,c:cur.c,w:cur.w,p:cur.g?new Float32Array(cur.pts):smooth(cur.pts)};if(cur.g)st.g=1}
+  if(stretched())strokeToStore(st,st.p[1]);
   cur=null;
   getDay(k).s.push(st);h.u.push({add:st});h.r=[];
-  drawStroke(inkc.getContext('2d'),st);if(st.t==='h')drawInk();
+  if(st.t==='h'||stretched())drawInk();else drawStroke(inkc.getContext('2d'),st);
   drawLive();persist(k);updateTools();
 }
 inkc.addEventListener('pointerup',endStroke);inkc.addEventListener('pointercancel',endStroke);
