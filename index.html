@@ -693,8 +693,28 @@ function addPoint(e,final){
   a.push(x,y,pr);
 }
 // 細かいガタつきをならす（両端は動かさない）
-function smooth(a){const n=a.length/3;if(n<3)return new Float32Array(a);let p=new Float32Array(a);
-  for(let pass=0;pass<3;pass++){const q=new Float32Array(p);for(let i=1;i<n-1;i++){q[i*3]=(p[i*3-3]+2*p[i*3]+p[i*3+3])/4;q[i*3+1]=(p[i*3-2]+2*p[i*3+1]+p[i*3+4])/4}p=q}return p}
+// なめらかにする: ①線にそって点を等しい間かくに並べ直し（速く書いて点がまばらでも、ゆっくり書いて点が密でも同じに）
+// ②ガウスぼかしのようにならして、手のふるえと角ばりを取る（両端は動かさない）
+function smooth(a){let n=a.length/3;if(n<3)return new Float32Array(a);
+  const step=Math.max(0.4,1.4/scale),r=[a[0],a[1],a[2]];let carry=0;
+  // 点と点のあいだは直線ではなく、なめらかな曲線（Catmull-Rom）でつなぐ
+  const X=i=>a[Math.max(0,Math.min(n-1,i))*3],Y=i=>a[Math.max(0,Math.min(n-1,i))*3+1],D=(i,j)=>Math.hypot(X(j)-X(i),Y(j)-Y(i))||1e-6;
+  let px=a[0],py=a[1];
+  for(let i=0;i<n-1;i++){const d01=i>0?D(i-1,i):0,d12=D(i,i+1),d23=i+2<n?D(i+1,i+2):0;
+    const t1x=i>0?(X(i+1)-X(i-1))*d12/(d01+d12):X(i+1)-X(i),t1y=i>0?(Y(i+1)-Y(i-1))*d12/(d01+d12):Y(i+1)-Y(i);
+    const t2x=i+2<n?(X(i+2)-X(i))*d12/(d12+d23):X(i+1)-X(i),t2y=i+2<n?(Y(i+2)-Y(i))*d12/(d12+d23):Y(i+1)-Y(i);
+    const c1x=X(i)+t1x/3,c1y=Y(i)+t1y/3,c2x=X(i+1)-t2x/3,c2y=Y(i+1)-t2y/3,pr0=a[i*3+2],pr1=a[i*3+5];
+    const m=Math.max(1,Math.ceil(d12/step*2));
+    for(let k=1;k<=m;k++){const t=k/m,u=1-t,bx=u*u*u*X(i)+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*X(i+1),by=u*u*u*Y(i)+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*Y(i+1);
+      let L=Math.hypot(bx-px,by-py);
+      while(carry+L>=step){const f=(step-carry)/L;px+=(bx-px)*f;py+=(by-py)*f;r.push(px,py,pr0+(pr1-pr0)*t);L=Math.hypot(bx-px,by-py);carry=0}
+      carry+=L;px=bx;py=by}}
+  const lx=a[a.length-3],ly=a[a.length-2];if(Math.hypot(lx-r[r.length-3],ly-r[r.length-2])>step*0.3)r.push(lx,ly,a[a.length-1]);else{r[r.length-3]=lx;r[r.length-2]=ly}
+  let p=new Float32Array(r);n=p.length/3;if(n<3)return p;
+  const K=[1,4,6,4,1];
+  for(let pass=0;pass<3;pass++){const q=new Float32Array(p);
+    for(let i=1;i<n-1;i++){const w=Math.min(2,i,n-1-i);let sx=0,sy=0,sw=0;for(let j=-w;j<=w;j++){const k=K[j+2];sx+=p[(i+j)*3]*k;sy+=p[(i+j)*3+1]*k;sw+=k}q[i*3]=sx/sw;q[i*3+1]=sy/sw}p=q}
+  return p}
 function drawLive(){
   liveReq=0;const P=page(),ctx=livec.getContext('2d');ctx.clearRect(0,0,P.W,P.H);
   if(!cur)return drawSel();
