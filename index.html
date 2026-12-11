@@ -228,7 +228,7 @@ claude-header,.hdr{display:flex;align-items:center;gap:4px;padding:4px max(2vw,1
     <div class="emode" role="group" aria-label="消しゴムの種類"><button data-em="part">なぞった所</button><button data-em="stroke">線ごと</button></div>
     <button class="tool" data-t="l" aria-label="投げ縄（囲んで移動）"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 8 2.5 8 5.5S17 15 12 15 4 12.5 4 9.5 7 4 12 4z" stroke-dasharray="3 3"/><path d="M8 14c-1 2 0 4 2 4s2 2 0 3"/></svg></button>
     <button class="tool" data-t="s" aria-label="スタンプ"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.2 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"/></svg></button>
-    <div class="pmode" role="group" aria-label="図形補正"><button id="snapb">図形補正</button></div>
+    <div class="pmode" role="group" aria-label="ペンの設定"><button id="snapb">図形補正</button><button id="smb">なめらか</button></div>
     <div class="stamps" id="stamps" role="group" aria-label="スタンプの種類"></div>
     <span class="sep"></span>
     <button class="sz" data-w="0" aria-label="細い"><i style="width:4px;height:4px"></i></button>
@@ -331,7 +331,7 @@ const now0=new Date();
 const DEFAULT_STAMPS=['テスト','締切','提出','予定','休み','大事'];
 const state={view:'month',ym:[now0.getFullYear(),now0.getMonth()],key:todayKey(),t:'p',w:1,finger:false,
   pal:DEFAULT_PAL.slice(),c:DEFAULT_PAL[0],pu:0,book:'plan',em:'part',z:{year:1,month:1,week:1,day:1,note:1},
-  snap:true,stamp:'✓',words:DEFAULT_STAMPS.slice(),notes:[],events:[],note:null,np:1};
+  snap:true,sm:3,stamp:'✓',words:DEFAULT_STAMPS.slice(),notes:[],events:[],note:null,np:1};
 const cleanNotes=a=>Array.isArray(a)?a.filter(n=>n&&typeof n.id==='string'&&/^[a-z0-9]{4,12}$/.test(n.id)).map(n=>({id:n.id,title:String(n.title||'ノート').slice(0,40),paper:['grid','line','dot','plain'].includes(n.paper)?n.paper:'grid',pages:Math.max(1,Math.min(500,+n.pages||1))})):[];
 const cleanEvents=a=>Array.isArray(a)?a.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:String(e.id||Math.random().toString(36).slice(2,8)),name:String(e.name||'').slice(0,30),date:e.date})):[];
 const cleanWords=a=>Array.isArray(a)?a.map(w=>String(w).slice(0,8)).filter(Boolean).slice(0,30):DEFAULT_STAMPS.slice();
@@ -339,12 +339,12 @@ try{const s=JSON.parse(localStorage.getItem('calink.prefs')||'{}');
   if(Array.isArray(s.pal))state.pal=s.pal.filter(c=>HEX.test(c));if(!state.pal.length)state.pal=DEFAULT_PAL.slice();
   state.c=HEX.test(s.c||'')?s.c:state.pal[0];state.t=['p','h','e','l'].includes(s.t)?s.t:'p';state.w=[0,1,2].includes(s.w)?s.w:1;
   state.finger=false;state.pu=+s.pu||0;state.book=s.book==='done'?'done':'plan';state.mini=!!s.mini;state.em=s.em==='stroke'?'stroke':'part';
-  state.snap=s.snap!==false;if(typeof s.stamp==='string')state.stamp=s.stamp.slice(0,8);if(s.words)state.words=cleanWords(s.words);
+  state.snap=s.snap!==false;state.sm=[1,2,3].includes(s.sm)?s.sm:3;if(typeof s.stamp==='string')state.stamp=s.stamp.slice(0,8);if(s.words)state.words=cleanWords(s.words);
   state.notes=cleanNotes(s.notes);state.events=cleanEvents(s.events);if(['p','h','e','l','s'].includes(s.t))state.t=s.t}catch(e){}
 function savePrefs(palChanged){
   if(palChanged)state.pu=Date.now();
   try{localStorage.setItem('calink.prefs',JSON.stringify({pal:state.pal,c:state.c,t:state.t,w:state.w,finger:state.finger,pu:state.pu,book:state.book,mini:state.mini,em:state.em,
-    snap:state.snap,stamp:state.stamp,words:state.words,notes:state.notes,events:state.events}))}catch(e){}
+    snap:state.snap,sm:state.sm,stamp:state.stamp,words:state.words,notes:state.notes,events:state.events}))}catch(e){}
   if(palChanged&&col)col.doc('_prefs').set(prefDoc()).catch(()=>{});
 }
 
@@ -696,7 +696,8 @@ function addPoint(e,final){
 // なめらかにする: ①線にそって点を等しい間かくに並べ直し（速く書いて点がまばらでも、ゆっくり書いて点が密でも同じに）
 // ②ガウスぼかしのようにならして、手のふるえと角ばりを取る（両端は動かさない）
 function smooth(a){let n=a.length/3;if(n<3)return new Float32Array(a);
-  const step=Math.max(0.4,1.4/scale),r=[a[0],a[1],a[2]];let carry=0;
+  const SM=[[1.2,2],[1.4,3],[1.6,6]][(state.sm||3)-1];
+  const step=Math.max(0.4,SM[0]/scale),r=[a[0],a[1],a[2]];let carry=0;
   // 点と点のあいだは直線ではなく、なめらかな曲線（Catmull-Rom）でつなぐ
   const X=i=>a[Math.max(0,Math.min(n-1,i))*3],Y=i=>a[Math.max(0,Math.min(n-1,i))*3+1],D=(i,j)=>Math.hypot(X(j)-X(i),Y(j)-Y(i))||1e-6;
   let px=a[0],py=a[1];
@@ -712,7 +713,7 @@ function smooth(a){let n=a.length/3;if(n<3)return new Float32Array(a);
   const lx=a[a.length-3],ly=a[a.length-2];if(Math.hypot(lx-r[r.length-3],ly-r[r.length-2])>step*0.3)r.push(lx,ly,a[a.length-1]);else{r[r.length-3]=lx;r[r.length-2]=ly}
   let p=new Float32Array(r);n=p.length/3;if(n<3)return p;
   const K=[1,4,6,4,1];
-  for(let pass=0;pass<3;pass++){const q=new Float32Array(p);
+  for(let pass=0;pass<SM[1];pass++){const q=new Float32Array(p);
     for(let i=1;i<n-1;i++){const w=Math.min(2,i,n-1-i);let sx=0,sy=0,sw=0;for(let j=-w;j<=w;j++){const k=K[j+2];sx+=p[(i+j)*3]*k;sy+=p[(i+j)*3+1]*k;sw+=k}q[i*3]=sx/sw;q[i*3+1]=sy/sw}p=q}
   return p}
 function drawLive(){
@@ -1020,7 +1021,7 @@ function renderPal(){
 function updateTools(){
   $('tools').classList.toggle('mini',!!state.mini);$('tools').classList.toggle('erasing',state.t==='e');
   $('tools').classList.toggle('pening',state.t==='p'||state.t==='h');$('tools').classList.toggle('stamping',state.t==='s');
-  $('snapb').setAttribute('aria-pressed',state.snap);$('snapb').textContent='図形補正 '+(state.snap?'ON':'OFF');
+  $('snapb').setAttribute('aria-pressed',state.snap);$('smb').textContent='なめらか '+['弱','中','強'][state.sm-1];$('smb').setAttribute('aria-label','線のなめらかさ: '+['弱','中','強'][state.sm-1]+'（押すと切り替え）');$('snapb').textContent='図形補正 '+(state.snap?'ON':'OFF');
   for(const b of document.querySelectorAll('#stamps [data-st]'))b.setAttribute('aria-pressed',b.dataset.st===state.stamp);
   for(const b of document.querySelectorAll('.emode button'))b.setAttribute('aria-pressed',b.dataset.em===state.em);$('fold').setAttribute('aria-expanded',!state.mini);
   $('fold').setAttribute('aria-label',state.mini?'道具を表示':'道具をしまう');
@@ -1036,6 +1037,7 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     if(state.pal[i]===state.c&&(state.t==='p'||state.t==='h'||state.t==='s')){openPop(i,b);return}   // 選んでいる色をもう一度タップで編集
     state.c=state.pal[i];if(state.t!=='h'&&state.t!=='s')state.t='p';clearSel();closePop()}
   else if(b.id==='snapb')state.snap=!state.snap;
+  else if(b.id==='smb'){state.sm=state.sm%3+1;toast('線のなめらかさ: '+['弱（角がはっきり）','中','強（いちばんなめらか）'][state.sm-1])}
   else if(b.dataset.st)state.stamp=b.dataset.st;
   else if(b.id==='stadd'){openWords(b);return}
   else if(b.dataset.em)state.em=b.dataset.em;
